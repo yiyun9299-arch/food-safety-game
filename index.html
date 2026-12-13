@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食安特務：我的日常飲食任務｜任務總部大廳</title>
+  <style>
+    :root {
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #EF4444;
+      --rose-dark: #DC2626;
+      --rose-light: #FEE2E2;
+      --blue: #0284C7;
+      --blue-dark: #0369A1;
+      --blue-light: #E0F2FE;
+      --ink: #0F172A;
+      --slate: #475569;
+      --border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 55%, #FEF3C7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 頂部總部導覽列 */
+    .top-hud {
+      width: 100%;
+      max-width: 1320px;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #FDE68A;
+      box-shadow: 0 4px 16px rgba(14, 116, 144, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-hq {
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .game-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      color: #1E293B;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .btn-hud {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-hud:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .btn-danger-outline {
+      border-color: #FCA5A5;
+      color: #B91C1C;
+      background: #FEF2F2;
+    }
+
+    .btn-danger-outline:hover {
+      background: #FEE2E2;
+    }
+
+    /* 主內容區 */
+    .main-container {
+      width: 100%;
+      max-width: 1320px;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 菌菌累積值與總診斷儀表板 */
+    .dashboard-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid #FDE68A;
+      border-radius: 20px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .germ-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .germ-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .germ-status-tag {
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--emerald-light);
+      color: #065F46;
+      border: 1.5px solid var(--emerald);
+    }
+
+    .germ-status-tag.warn {
+      background: var(--amber-light);
+      color: #92400E;
+      border-color: var(--amber);
+    }
+
+    .germ-status-tag.danger {
+      background: var(--rose-light);
+      color: #991B1B;
+      border-color: var(--rose);
+    }
+
+    .germ-meter-track {
+      width: 100%;
+      height: 18px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #CBD5E1;
+      margin-bottom: 8px;
+    }
+
+    .germ-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10B981, #34D399);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+    }
+
+    .germ-subtext {
+      font-size: 13px;
+      color: var(--slate);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .report-cta-box {
+      background: #F8FAFC;
+      border: 2px dashed #93C5FD;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-report {
+      width: 100%;
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+      transition: all 0.2s;
+    }
+
+    .btn-report:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.38);
+    }
+
+    .btn-report:disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 八大關卡網格 */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stage-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid #CBD5E1;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .stage-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--amber);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.2);
+    }
+
+    /* 已過關卡片專屬視覺變化 */
+    .stage-card.cleared {
+      border: 3px solid var(--emerald);
+      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 45%);
+    }
+
+    .stage-card.cleared:hover {
+      border-color: var(--emerald-dark);
+      box-shadow: 0 14px 30px rgba(16, 185, 129, 0.25);
+    }
+
+    .stage-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #E2E8F0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s;
+    }
+
+    .stage-card:hover .stage-thumb {
+      transform: scale(1.04);
+    }
+
+    .stage-num-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stage-status-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #475569;
+      border: 1.5px solid #CBD5E1;
+    }
+
+    .stage-card.cleared .stage-status-ribbon {
+      background: #10B981;
+      color: #FFFFFF;
+      border-color: #059669;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.35);
+    }
+
+    .stage-body {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .stage-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .stage-focus {
+      font-size: 12.5px;
+      color: var(--slate);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .stage-stats-box {
+      background: #FFFFFF;
+      border: 1.5px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #065F46;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .weakness-mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .w-tag {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .w-tag.perfect {
+      background: #D1FAE5;
+      color: #065F46;
+      border-color: #6EE7B7;
+    }
+
+    .stage-footer {
+      padding: 0 14px 14px;
+    }
+
+    .btn-enter {
+      width: 100%;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-enter:hover {
+      filter: brightness(1.06);
+    }
+
+    .stage-card.cleared .btn-enter {
+      background: #FFFFFF;
+      color: #059669;
+      border: 2px solid #10B981;
+    }
+
+    .stage-card.cleared .btn-enter:hover {
+      background: #ECFDF5;
+    }
+
+    /* 診斷報告彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      border: 3px solid #93C5FD;
+      padding: 22px 24px;
+      animation: modalSlide 0.26s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #F1F5F9;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .btn-close {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .diag-summary-banner {
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 2px solid;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .diag-box {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 13px;
+    }
+
+    .diag-box h4 {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      color: #0369A1;
+    }
+
+    .diag-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1024px) {
+      .stages-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-panel { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .stages-grid, .diag-grid { grid-template-columns: 1fr; }
+      .game-title { font-size: 16px; }
+    }
+
+    /* 第九關獨立底部入口區塊（與前八關分開呈現） */
+    .stage9-divider {
+      border: none;
+      border-top: 2px dashed #CBD5E1;
+      margin: 12px 0 4px;
+    }
+
+    .stage9-standalone-card {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 55%, #FEF2F2 100%);
+      border: 2.5px solid #FDBA74;
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 12px 28px rgba(234, 88, 12, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stage9-info {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stage9-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage9-pill {
+      background: #EA580C;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .stage9-status-pill {
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1.5px solid #FCD34D;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .stage9-status-pill.cleared {
+      background: #D1FAE5;
+      color: #065F46;
+      border-color: #10B981;
+    }
+
+    .stage9-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .stage9-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--slate);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .btn-stage9 {
+      background: linear-gradient(135deg, #EF4444, #EA580C);
+      color: #FFFFFF;
+      text-decoration: none;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .btn-stage9:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(239, 68, 68, 0.38);
+      filter: brightness(1.04);
+    }
+
+    @media (max-width: 640px) {
+      .btn-stage9 {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="top-hud">
+    <div class="brand-box">
+      <span class="badge-hq">🕵️‍♂️ 特務任務總部</span>
+      <span class="game-title">食安特務：我的日常飲食任務</span>
+    </div>
+
+    <div class="hud-actions">
+      <span class="progress-pill" id="cleared-count-pill">📍 已完成關卡：0 / 8</span>
+      <button class="btn-hud" onclick="openModal('modal-guide')">📘 食安五要二不總覽</button>
+      <button class="btn-hud btn-danger-outline" onclick="confirmResetAll()">🗑️ 清除紀錄（換人遊玩）</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- 菌菌累積值與總診斷儀表板 -->
+    <section class="dashboard-panel">
+      <div>
+        <div class="germ-header">
+          <div class="germ-title">🦠 體內菌菌累積值：<span id="total-germ-val" style="font-size:22px; color:#059669;">0</span> <span style="font-size:13px; color:#64748B;">CFU 風險指數</span></div>
+          <span class="germ-status-tag" id="germ-status-tag">🟢 腸胃防護極佳</span>
+        </div>
+        <div class="germ-meter-track">
+          <div class="germ-meter-fill" id="germ-meter-fill"></div>
+        </div>
+        <div class="germ-subtext" id="germ-subtext">
+          每次在關卡中做出不安全的飲食判斷，就會讓細菌趁虛而入累積菌菌值！目前尚未開始巡檢，請從下方任選一關出發。
+        </div>
+      </div>
+
+      <div class="report-cta-box">
+        <div style="font-size:13.5px; font-weight:900; color:#0369A1;">
+          📋 食安弱點與菌菌診斷系統（免全破即可生成）
+        </div>
+        <div style="font-size:12.5px; color:#475569; line-height:1.45; font-weight:700;">
+          只要完成 <strong>任 1 關</strong> 即可隨時檢視個人食安弱點分析與菌菌風險診斷；完成越多關卡，診斷報告越完整！
+        </div>
+        <button class="btn-report" id="btn-open-report" disabled onclick="openDiagnosisReport()">
+          📊 請先完成至少 1 個關卡以生成診斷報告
+        </button>
+      </div>
+    </section>
+
+    <!-- 八大日常飲食任務關卡入口 -->
+    <div class="section-heading">
+      <h2>🗺️ 選擇日常飲食巡檢地點（可自由選關挑戰，完成後自動標記戰績）</h2>
+      <span style="font-size:12.5px; font-weight:800; color:#64748B;">💡 提示：已完成的關卡可重複挑戰以降低菌菌累積值</span>
+    </div>
+
+    <section class="stages-grid" id="stages-grid"></section>
+
+    <!-- 獨立於前八關之外的第九關緊急應變入口（頁面最下方） -->
+    <hr class="stage9-divider" />
+    <section class="stage9-standalone-card" aria-label="第九關緊急應變實戰演練">
+      <div class="stage9-info">
+        <div class="stage9-badge-row">
+          <span class="stage9-pill">🚨 特別實戰演練・校內 ＆ 校外雙情境</span>
+          <span class="stage9-status-pill" id="stage9-status-pill">🎯 尚未演練</span>
+        </div>
+        <h3 class="stage9-title">第九關：食物中毒緊急應變</h3>
+        <p class="stage9-desc">
+          演練突發狀況應對：校內同學乾嘔防嗆姿勢、攔截剩餘便當 4°C 冷藏送驗，以及返家後正確小口補水與夜間急診紅旗警訊判讀。
+        </p>
+      </div>
+      <a href="stage9.html" class="btn-stage9">🚑 前往第九關：食物中毒緊急應變 →</a>
+    </section>
+  </main>
+
+  <!-- 1. 個人化食安弱點與菌菌總診斷報告彈窗 -->
+  <div class="modal-backdrop" id="modal-report">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="report-modal-title">📋 食安特務綜合診斷報告</div>
+        <button class="btn-close" onclick="closeModal('modal-report')">✕</button>
+      </div>
+      <div id="report-modal-body"></div>
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn-hud" onclick="closeModal('modal-report')">關閉報告繼續巡檢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 食安五要二不快速手冊彈窗 -->
+  <div class="modal-backdrop" id="modal-guide">
+    <div class="modal-card" style="border-color:#FCD34D;">
+      <div class="modal-header">
+        <div class="modal-title">📘 台灣食藥署「預防食品中毒五要二不」總覽</div>
+        <button class="btn-close" onclick="closeModal('modal-guide')">✕</button>
+      </div>
+      <div class="diag-box" style="margin-bottom:10px;">
+        <h4>✅ 食安五要（日常飲食五大防線）</h4>
+        <ul class="diag-list">
+          <li><strong>要洗手（洗）：</strong>調理與進食前、如廁或接觸垃圾鈔票後，用肥皂與流動清水徹底搓洗雙手。</li>
+          <li><strong>要新鮮（鮮）：</strong>食材新鮮、用水衛生，注意有效日期、太陽日與包裝完整不鼓脹破損。</li>
+          <li><strong>要生熟食分開（分）：</strong>處理及盛裝生熟食需使用不同器具與容器，冷藏時生食放最下層防血水滴落。</li>
+          <li><strong>要澈底加熱（熱）：</strong>食品中心溫度需超過 70°C（一般烹調建議達 75°C 以上）才能消滅病原菌。</li>
+          <li><strong>要注意保存溫度（存）：</strong>冷藏維持 7°C 以下（建議 5°C 以下）、冷凍 -18°C 以下，避免久放 7°C～60°C 危險溫度帶。</li>
+        </ul>
+      </div>
+      <div class="diag-box">
+        <h4>🚫 食安二不（戶外與日常兩大禁忌）</h4>
+        <ul class="diag-list">
+          <li><strong>不飲用山泉水：</strong>野外溪水與山泉水看似清澈，仍可能含動物排泄物與寄生蟲卵，煮沸前絕不生飲。</li>
+          <li><strong>不食用不明動植物：</strong>不採摘、不收受來路不明的野生菇類、野果或不明河豚魚類，避免天然毒素中毒。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/";
+    const STORAGE_KEY = "foodSafetyAgentData";
+
+    // 八大關卡設定清單（檔名完全對應 stage1.html ~ stage8.html）
+    const STAGES_CONFIG = [
+      {
+        id: "stage1",
+        num: "第一關",
+        title: "台灣傳統早餐店",
+        file: "stage1.html",
+        img: RAW_BASE + "bg_stage1.jpeg",
+        focus: "鈔票手部衛生、美乃滋三明治室溫保存、生熟鐵夾分類與煎台熟度把關。"
+      },
+      {
+        id: "stage2",
+        num: "第二關",
+        title: "學校營養午餐",
+        file: "stage2.html",
+        img: RAW_BASE + "bg_stage2.jpeg",
+        focus: "打球後肥皂洗手、自備便當室溫悶放風險、桶餐打菜夾具與蒸飯箱復熱。"
+      },
+      {
+        id: "stage3",
+        num: "第三關",
+        title: "家裡廚房備餐",
+        file: "stage3.html",
+        img: RAW_BASE + "bg_stage3.jpeg",
+        focus: "發芽馬鈴薯龍葵鹼、生熟食砧板順序、冰箱分層冷藏與湯鍋徹底煮沸。"
+      },
+      {
+        id: "stage4",
+        num: "第四關",
+        title: "假日踏青野餐",
+        file: "stage4.html",
+        img: RAW_BASE + "bg_stage4.jpeg",
+        focus: "33°C 戶外高溫保冷、烤肉架生熟夾分開、不飲山泉水與不食不明野菇野果。"
+      },
+      {
+        id: "stage5",
+        num: "第五關",
+        title: "超市與超商採買",
+        file: "stage5.html",
+        img: RAW_BASE + "bg_stage5.jpeg",
+        focus: "太陽日與惜食效期判讀、五大食品認證標章、掃碼溯源與 -18°C 冷凍巡檢。"
+      },
+      {
+        id: "stage6",
+        num: "第六關",
+        title: "夜市逐攤巡檢",
+        file: "stage6.html",
+        img: RAW_BASE + "bg_stage6.jpeg",
+        focus: "夜市食品安全微笑標章四大面向、QR Code 溯源與餐飲衛生管理分級評核（優／良）。"
+      },
+      {
+        id: "stage7",
+        num: "第七關",
+        title: "傳統市場採買",
+        file: "stage7.html",
+        img: RAW_BASE + "bg_stage7.jpeg",
+        focus: "生鮮魚肉與雞蛋新鮮度挑選、早市室溫豆製品風險、購物推車生熟隔離。"
+      },
+      {
+        id: "stage8",
+        num: "第八關",
+        title: "美食外送安心吃",
+        file: "stage8.html",
+        img: RAW_BASE + "frame_8.jpeg",
+        focus: "外送距離與飲品冰度選擇、門口離地取餐與封口檢查、剩菜冷藏與冷滷味復熱。"
+      }
+    ];
+
+    function loadProgressDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { stages: {} };
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.stages ? parsed : { stages: {} };
+      } catch (e) {
+        return { stages: {} };
+      }
+    }
+
+    function renderLobby() {
+      const db = loadProgressDB();
+      const grid = document.getElementById("stages-grid");
+
+      let clearedCount = 0;
+      let totalGerm = 0;
+
+      grid.innerHTML = STAGES_CONFIG.map(st => {
+        const record = db.stages[st.id];
+        const isCleared = Boolean(record && record.cleared);
+
+        if (isCleared) {
+          clearedCount++;
+          totalGerm += Number(record.germAdded || 0);
+        }
+
+        const weaknesses = (isCleared && Array.isArray(record.weaknesses)) ? record.weaknesses : [];
+
+        return `
+          <article class="stage-card ${isCleared ? 'cleared' : ''}">
+            <div class="stage-thumb-wrap">
+              <img class="stage-thumb" src="${st.img}" alt="${st.title}" onerror="this.style.display='none'" />
+              <span class="stage-num-badge">${st.num}</span>
+              <span class="stage-status-ribbon">${isCleared ? '✅ 已完成巡檢' : '🎯 待挑戰'}</span>
+            </div>
+
+            <div class="stage-body">
+              <h3 class="stage-title">${st.title}</h3>
+              <div class="stage-focus">${st.focus}</div>
+
+              ${isCleared ? `
+                <div class="stage-stats-box">
+                  <div style="display:flex; justify-content:space-between;">
+                    <span>🛡️ 守護值：${record.score} 分</span>
+                    <span style="color:${record.germAdded > 0 ? '#B91C1C' : '#059669'};">🦠 +${record.germAdded} 菌菌</span>
+                  </div>
+                  <div class="weakness-mini-tags">
+                    ${weaknesses.length > 0
+                      ? weaknesses.map(w => `<span class="w-tag">⚠️ ${w}</span>`).join('')
+                      : `<span class="w-tag perfect">✨ 零失誤完美通關</span>`
+                    }
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="stage-footer">
+              <button class="btn-enter" onclick="location.href='${st.file}'">
+                ${isCleared ? '🔄 重新挑戰（刷新戰績）' : '🚀 進入本關巡檢'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // 更新頂部完成數
+      document.getElementById("cleared-count-pill").textContent = `📍 已完成關卡：${clearedCount} / 8`;
+
+      // 更新菌菌累積值儀表板
+      const germValEl = document.getElementById("total-germ-val");
+      const germTagEl = document.getElementById("germ-status-tag");
+      const germFillEl = document.getElementById("germ-meter-fill");
+      const germSubEl = document.getElementById("germ-subtext");
+
+      germValEl.textContent = totalGerm;
+      const pct = Math.min(100, Math.round((totalGerm / 120) * 100));
+      germFillEl.style.width = pct + "%";
+
+      if (totalGerm <= 20) {
+        germValEl.style.color = "#059669";
+        germTagEl.className = "germ-status-tag";
+        germTagEl.textContent = "🟢 腸胃防護極佳（安全區）";
+        germFillEl.style.background = "linear-gradient(90deg, #10B981, #34D399)";
+        germSubEl.textContent = clearedCount === 0
+          ? "目前尚未開始巡檢，請從下方任選一關出發！答錯會累積體內菌菌值。"
+          : `已完成 ${clearedCount} 關，體內菌菌控制在極低範圍，展現出優秀的日常食安判斷力！`;
+      } else if (totalGerm <= 55) {
+        germValEl.style.color = "#D97706";
+        germTagEl.className = "germ-status-tag warn";
+        germTagEl.textContent = "🟡 潛在菌菌滋生（警戒區）";
+        germFillEl.style.background = "linear-gradient(90deg, #F59E0B, #FBBF24)";
+        germSubEl.textContent = `已完成 ${clearedCount} 關，累積了 ${totalGerm} 菌菌值！部分飲食情境仍有盲點，建議點擊右側生成弱點診斷報告。`;
+      } else {
+        germValEl.style.color = "#DC2626";
+        germTagEl.className = "germ-status-tag danger";
+        germTagEl.textContent = "🔴 細菌倍增高危（食物中毒警戒）";
+        germFillEl.style.background = "linear-gradient(90deg, #EF4444, #F87171)";
+        germSubEl.textContent = `警告！目前累積高達 ${totalGerm} 菌菌值，腸胃防線瀕臨失守！請立即檢視弱點診斷報告並重新挑戰失誤關卡。`;
+      }
+
+      // 更新診斷報告按鈕（只要完成 >= 1 關即可生成）
+      const reportBtn = document.getElementById("btn-open-report");
+      if (clearedCount >= 1) {
+        reportBtn.disabled = false;
+        reportBtn.textContent = clearedCount === 8
+          ? "🏆 生成【終極八關全破】食安特務總診斷書"
+          : `📋 生成我的食安弱點與菌菌診斷報告（已完成 ${clearedCount}/8 關）`;
+      } else {
+        reportBtn.disabled = true;
+        reportBtn.textContent = "📊 請先完成至少 1 個關卡以生成診斷報告";
+      }
+
+      // 同步第九關獨立區塊狀態（不影響前八關 0 / 8 計算）
+      const s9Pill = document.getElementById("stage9-status-pill");
+      if (s9Pill) {
+        const s9Rec = db.stage9;
+        const s9Done = (s9Rec && s9Rec.cleared) || localStorage.getItem("foodSafety_stage9_completed") === "true";
+        if (s9Done) {
+          const s9Score = (s9Rec && s9Rec.score) || localStorage.getItem("foodSafety_stage9_score") || "100";
+          s9Pill.textContent = `✅ 已完成演練（守護值：${s9Score} 分）`;
+          s9Pill.classList.add("cleared");
+        } else {
+          s9Pill.textContent = "🎯 尚未演練";
+          s9Pill.classList.remove("cleared");
+        }
+      }
+    }
+
+    function openDiagnosisReport() {
+      const db = loadProgressDB();
+      let clearedCount = 0;
+      let totalGerm = 0;
+      const allWeaknesses = [];
+      const unplayedStages = [];
+
+      STAGES_CONFIG.forEach(st => {
+        const rec = db.stages[st.id];
+        if (rec && rec.cleared) {
+          clearedCount++;
+          totalGerm += Number(rec.germAdded || 0);
+          if (Array.isArray(rec.weaknesses)) {
+            rec.weaknesses.forEach(w => {
+              allWeaknesses.push(`【${st.title}】${w}`);
+            });
+          }
+        } else {
+          unplayedStages.push(`${st.num}：${st.title}`);
+        }
+      });
+
+      if (clearedCount === 0) return;
+
+      const avgGerm = (totalGerm / clearedCount).toFixed(1);
+      let rankTitle = "";
+      let bannerStyle = "";
+      let adviceSummary = "";
+
+      if (avgGerm <= 5) {
+        rankTitle = "👑 S 級無菌防護特務";
+        bannerStyle = "background:#ECFDF5; border-color:#10B981; color:#065F46;";
+        adviceSummary = "你的食安直覺非常敏銳！能精準辨識交叉污染、危險溫度帶與官方認證標章，在日常生活中幾乎不給病菌可乘之機。";
+      } else if (avgGerm <= 15) {
+        rankTitle = "🥇 A 級穩健食安守護員";
+        bannerStyle = "background:#EFF6FF; border-color:#0284C7; color:#075985;";
+        adviceSummary = "整體食安觀念良好，但面對少數生活細節（如室溫放置時間或標章細節）仍容易大意，針對下方弱點補強即可晉升 S 級！";
+      } else if (avgGerm <= 25) {
+        rankTitle = "🥈 B 級潛在風險觀察員";
+        bannerStyle = "background:#FFFBEB; border-color:#F59E0B; color:#92400E;";
+        adviceSummary = "體內已累積不少菌菌值！你在外食或居家備餐時容易受到習慣迷思影響，務必多留意「7°C～60°C 危險溫度帶」與「生熟食隔離」。";
+      } else {
+        rankTitle = "🚨 C 級急診常客預備軍";
+        bannerStyle = "background:#FEF2F2; border-color:#EF4444; color:#991B1B;";
+        adviceSummary = "菌菌累積值嚴重超標！若在真實生活中採取相同的飲食決策，發生急性腸胃炎或食物中毒的機率極高，建議重新挑戰失誤關卡！";
+      }
+
+      document.getElementById("report-modal-title").textContent =
+        clearedCount === 8
+          ? "🏆 《食安特務》終極全破弱點與菌菌診斷書"
+          : `📋 《食安特務》階段性診斷報告（已完成 ${clearedCount} / 8 關）`;
+
+      document.getElementById("report-modal-body").innerHTML = `
+        <div class="diag-summary-banner" style="${bannerStyle}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:18px;">${rankTitle}</strong>
+            <span style="font-size:14px; font-weight:900;">累積菌菌：${totalGerm}（平均每關 ${avgGerm}）</span>
+          </div>
+          <div style="font-size:13.5px; line-height:1.55; font-weight:700;">${adviceSummary}</div>
+        </div>
+
+        <div class="diag-grid">
+          <div class="diag-box">
+            <h4>⚠️ 個人食安弱點盲點清單（共 ${allWeaknesses.length} 項）</h4>
+            ${allWeaknesses.length > 0
+              ? `<ul class="diag-list">${allWeaknesses.map(item => `<li>${item}</li>`).join('')}</ul>`
+              : `<p style="font-size:13px; color:#059669; font-weight:800; margin:0;">✨ 太強了！在目前已完成的關卡中完全沒有失誤弱點！</p>`
+            }
+          </div>
+
+          <div class="diag-box">
+            <h4>🗺️ 巡檢進度與下一步行動建議</h4>
+            <ul class="diag-list">
+              <li><strong>已完成場景：</strong>${clearedCount} / 8 個日常飲食場景。</li>
+              ${unplayedStages.length > 0
+                ? `<li><strong>尚未巡檢地點：</strong>${unplayedStages.join("、")}（可繼續挑戰讓診斷更完整）。</li>`
+                : `<li><strong>全地圖制霸：</strong>恭喜完成全部 8 個日常飲食場景巡檢，可截圖本畫面作為學習單成果！</li>`
+              }
+              <li><strong>減菌攻略：</strong>點選大廳中帶有紅色弱點標籤的關卡重新挑戰，修正錯誤決策即可大幅降低菌菌累積值。</li>
+            </ul>
+          </div>
+        </div>
+      `;
+
+      openModal("modal-report");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function confirmResetAll() {
+      if (confirm("確定要清除目前所有關卡紀錄與菌菌累積值，重置為初始狀態嗎？（適合換下一位同學遊玩前使用）")) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("foodSafety_stage9_completed");
+        localStorage.removeItem("foodSafety_stage9_score");
+        renderLobby();
+      }
+    }
+
+    renderLobby();
+  </script>
+</body>
+</html>

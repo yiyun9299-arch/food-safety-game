@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食安特務：我的日常飲食任務｜第六關：夜市</title>
+  <style>
+    :root {
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #EF4444;
+      --rose-light: #FEE2E2;
+      --blue: #0284C7;
+      --blue-light: #E0F2FE;
+      --ink: #1E293B;
+      --border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 55%, #FEF3C7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 頂部明亮狀態列 */
+    .top-hud {
+      width: 100%;
+      max-width: 1360px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #FDE68A;
+      box-shadow: 0 4px 16px rgba(14, 116, 144, 0.08);
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-stage {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .game-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    /* 食安五要自動打勾列 */
+    .five-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #E2E8F0;
+    }
+
+    .five-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369A1;
+    }
+
+    .five-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #64748B;
+      border: 1.5px solid #CBD5E1;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .five-item.done {
+      background: var(--emerald-light);
+      color: #065F46;
+      border-color: var(--emerald);
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-pill {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .combo-pill {
+      background: #FFF1F2;
+      border: 1.5px solid #FB7185;
+      color: #BE123C;
+      font-weight: 900;
+      font-size: 13.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .combo-pill.bump {
+      transform: scale(1.14);
+      background: #FFE4E6;
+    }
+
+    .btn-hud {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-hud:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .btn-hud.active-hint {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #B45309;
+    }
+
+    .btn-hud.btn-lobby {
+      background: #F0F9FF;
+      border-color: #7DD3FC;
+      color: #0369A1;
+    }
+
+    .btn-hud.btn-lobby:hover {
+      background: #E0F2FE;
+    }
+
+    /* 主遊戲區：維持 16:9 比例 */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1360px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .viewport-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      border: 3px solid #FFFFFF;
+      background: #FFFBEB;
+    }
+
+    .scene-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(1.04) contrast(1.02);
+    }
+
+    /* 互動熱區設計 */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: all 0.25s ease;
+      z-index: 5;
+    }
+
+    /* 尚未解決熱區中央低調呼吸燈微光小圓點（支援平板與手機無 hover） */
+    .pulse-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid rgba(245, 158, 11, 0.92);
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55), 0 2px 8px rgba(0, 0, 0, 0.25);
+      animation: dotBreath 2.2s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    @keyframes dotBreath {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.92);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55), 0 2px 6px rgba(0, 0, 0, 0.22);
+        opacity: 0.85;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.15);
+        box-shadow: 0 0 0 9px rgba(245, 158, 11, 0), 0 2px 10px rgba(0, 0, 0, 0.28);
+        opacity: 1;
+      }
+    }
+
+    .hotspot.resolved .pulse-dot {
+      display: none;
+    }
+
+    /* 疑點提示框：僅對真正包含食安任務且未解決的熱區顯示黃色虛線框，排除無害探索區 */
+    .hotspot:not(.harmless-zone):not(.resolved).show-guide {
+      border: 2.5px dashed rgba(245, 158, 11, 0.95);
+      background: rgba(254, 243, 199, 0.22);
+      animation: pulseGuide 2s infinite;
+    }
+
+    @keyframes pulseGuide {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    .hotspot:not(.resolved):hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 統一過關視覺回饋：綠色實線外框 ＋ 中央圓形大勾勾 ＋ 底部綠色狀態膠囊標籤 */
+    .hotspot.resolved {
+      border: 3px solid #10B981;
+      background: rgba(16, 185, 129, 0.10);
+      box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.16);
+    }
+
+    .center-check {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.42);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .hotspot.resolved .center-check {
+      display: flex;
+      animation: checkPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes checkPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* 底部綠色狀態膠囊標籤（左右邊緣熱區分別靠左／靠右對齊避免裁切） */
+    .normal-badge-overlay {
+      display: none;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(236, 253, 245, 0.96);
+      border: 2px solid #10B981;
+      color: #065F46;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(6, 95, 70, 0.22);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .hotspot.resolved .normal-badge-overlay {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      animation: popInCenter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 最左側熱區（攤位 1）靠左對齊 */
+    #hs-stall1 .normal-badge-overlay {
+      left: 8px;
+      transform: none;
+    }
+    #hs-stall1.resolved .normal-badge-overlay {
+      animation: popInEdge 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 最右側熱區（攤位 5）靠右對齊 */
+    #hs-stall5 .normal-badge-overlay {
+      left: auto;
+      right: 8px;
+      transform: none;
+    }
+    #hs-stall5.resolved .normal-badge-overlay {
+      animation: popInEdge 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popInCenter {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes popInEdge {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 中央走道探索提示浮層 */
+    .walkway-toast {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      border: 2px solid #38BDF8;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .walkway-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 懸浮工具提示 */
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 底部晚餐決選與任務進度列 */
+    .bottom-dock {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .checklist-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checklist-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0369A1;
+    }
+
+    .bag-slot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1.5px dashed #94A3B8;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      transition: all 0.3s;
+    }
+
+    .bag-slot.filled {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+      transition: all 0.2s;
+    }
+
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.42);
+    }
+
+    /* 通用明亮玻璃感 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      border: 3px solid #FDE68A;
+      padding: 20px 22px;
+      position: relative;
+      animation: modalSlide 0.28s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #F1F5F9;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18.5px;
+      font-weight: 900;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-stall-type {
+      background: #E0F2FE;
+      color: #0369A1;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-close {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    /* LINE 對話開場簡報樣式（對齊第五關） */
+    .line-phone-frame {
+      background: #8CABD9;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #64748B;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      margin-top: 6px;
+    }
+
+    .line-chat-header {
+      background: #243447;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .line-chat-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .line-msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .line-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #FEF3C7;
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .line-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 82%;
+    }
+
+    .line-sender {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+
+    .line-bubble-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .line-bubble {
+      background: #FFFFFF;
+      color: #0F172A;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .line-time {
+      font-size: 11px;
+      color: #1E293B;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 局部放大特寫框 */
+    .zoom-preview-box {
+      width: 100%;
+      height: 125px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #E2E8F0;
+      position: relative;
+      margin-bottom: 12px;
+      background-repeat: no-repeat;
+    }
+
+    .zoom-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: var(--rose-light);
+      border: 1.5px solid var(--rose);
+      color: #991B1B;
+    }
+
+    .feedback-banner.success {
+      display: block;
+      background: var(--emerald-light);
+      border: 1.5px solid var(--emerald);
+      color: #065F46;
+    }
+
+    .subgame-panel {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .step-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #0369A1;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #1E293B;
+      text-align: left;
+      line-height: 1.4;
+      transition: all 0.15s;
+      width: 100%;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 【攤位 1】線索點擊或拖曳歸類 */
+    .clue-tag-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .clue-pill-btn {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: grab;
+      transition: all 0.18s;
+    }
+
+    .clue-pill-btn:active {
+      cursor: grabbing;
+    }
+
+    .clue-pill-btn.selected {
+      background: #F59E0B;
+      color: #FFFFFF;
+      transform: scale(1.03);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .clue-pill-btn.matched {
+      background: #DCFCE7;
+      border-color: #10B981;
+      color: #065F46;
+      cursor: default;
+    }
+
+    .bucket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .bucket-box {
+      background: #FFFFFF;
+      border: 2px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369A1;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    /* 選取上方標籤時，尚未填入的格子加上藍色虛線呼吸燈外框 */
+    .bucket-box.ready-drop,
+    .pillar-slot-card.ready-drop {
+      border: 2.5px dashed #0284C7 !important;
+      background: #F0F9FF !important;
+      animation: slotBluePulse 1.3s infinite ease-in-out;
+    }
+
+    @keyframes slotBluePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.38);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(2, 132, 199, 0);
+      }
+    }
+
+    .bucket-box.filled {
+      border-style: solid;
+      border-color: #10B981;
+      background: #ECFDF5;
+      color: #065F46;
+      animation: none;
+    }
+
+    /* 【攤位 2】室溫時間軸 */
+    .timeline-box {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #0284C7;
+      cursor: pointer;
+    }
+
+    /* 【攤位 3】微笑標章四大面向證據分派 ＋ 互動手機掃碼實測 */
+    .evidence-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px dashed #94A3B8;
+    }
+
+    .ev-chip {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      color: #78350F;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: grab;
+      transition: all 0.18s;
+    }
+
+    .ev-chip:active {
+      cursor: grabbing;
+    }
+
+    .ev-chip.selected {
+      background: #F59E0B;
+      color: #FFFFFF;
+      transform: scale(1.02);
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .ev-chip.placed {
+      background: #DCFCE7;
+      border-color: #10B981;
+      color: #065F46;
+      cursor: default;
+    }
+
+    .four-pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .pillar-slot-card {
+      background: #FFFFFF;
+      border: 2px dashed #94A3B8;
+      border-radius: 11px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.18s;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pillar-slot-card:hover {
+      background: #F0F9FF;
+    }
+
+    .pillar-slot-card.solved {
+      border-style: solid;
+      border-color: #10B981;
+      background: #ECFDF5;
+      animation: none;
+    }
+
+    .pillar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0369A1;
+    }
+
+    .pillar-slot-card.solved .pillar-top {
+      color: #065F46;
+    }
+
+    .pillar-assigned {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .badge-duel-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge-duel-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 11px;
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-duel-card img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .badge-duel-body {
+      flex: 1;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .toggle-pill-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .toggle-pill {
+      flex: 1;
+      border: 1.5px solid #94A3B8;
+      background: #F8FAFC;
+      padding: 5px 6px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .toggle-pill.picked {
+      background: #0284C7;
+      border-color: #0369A1;
+      color: #FFFFFF;
+    }
+
+    /* 互動 QR Code 掃描溯源模擬器 */
+    .qr-phone-box {
+      background: #FFFFFF;
+      border: 2px solid #93C5FD;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qr-code-target {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      border: 2px dashed #0284C7;
+      background: #F0F9FF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .qr-code-target:hover {
+      background: #E0F2FE;
+      transform: scale(1.03);
+    }
+
+    .qr-code-target.scanned {
+      border-style: solid;
+      border-color: #10B981;
+      background: #ECFDF5;
+    }
+
+    .qr-svg-icon {
+      width: 38px;
+      height: 38px;
+      fill: #0369A1;
+    }
+
+    .qr-code-target.scanned .qr-svg-icon {
+      fill: #059669;
+    }
+
+    .qr-result-panel {
+      flex: 1;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #334155;
+    }
+
+    .trace-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .trace-chip {
+      background: #EFF6FF;
+      border: 1px solid #93C5FD;
+      color: #1E40AF;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    /* 【攤位 4】4大區域現場衛生稽核判斷 */
+    .stall4-scene-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .inspect-zone-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .inspect-zone-card:hover {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+    }
+
+    .inspect-zone-card.active-audit {
+      border-color: #0284C7;
+      background: #F0F9FF;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+    }
+
+    .inspect-zone-card.found-hazard {
+      border-color: #EF4444;
+      background: #FEF2F2;
+    }
+
+    .inspect-zone-card.safe-zone {
+      border-color: #10B981;
+      background: #ECFDF5;
+    }
+
+    .zone-header {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0F172A;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zone-desc {
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .zone-status {
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .mini-audit-box {
+      background: #FFFFFF;
+      border: 2px solid #0284C7;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .mini-audit-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-audit-choice {
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-audit-choice:hover {
+      border-color: #0284C7;
+      background: #E0F2FE;
+    }
+
+    /* 【攤位 5】鏡頭對焦找標章 × 標章翻面看真相 ＋ 選攤決策題 */
+    .stall5-zoom-interactive {
+      width: 100%;
+      height: 170px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2.5px solid #0284C7;
+      position: relative;
+      margin-bottom: 12px;
+      background-repeat: no-repeat;
+      cursor: crosshair;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stall5-zoom-interactive.focused {
+      border-color: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      cursor: default;
+    }
+
+    .badge-hotspot-target {
+      position: absolute;
+      left: 56%;
+      top: 24%;
+      width: 24%;
+      height: 46%;
+      border-radius: 12px;
+      border: 2.5px dashed rgba(245, 158, 11, 0.9);
+      background: rgba(254, 243, 199, 0.25);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseGuide 1.8s infinite;
+      transition: all 0.3s;
+    }
+
+    .badge-hotspot-target:hover {
+      background: rgba(254, 243, 199, 0.45);
+      transform: scale(1.04);
+    }
+
+    .badge-hotspot-target.found {
+      border: 3px solid #10B981;
+      background: rgba(236, 253, 245, 0.94);
+      animation: none;
+      width: auto;
+      height: auto;
+      padding: 6px 12px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .flip-cards-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .flip-badge-card {
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 140px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .flip-badge-card:hover {
+      transform: translateY(-3px);
+      border-color: #F59E0B;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .flip-badge-card.flipped-exc {
+      border-color: #EF4444;
+      background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%);
+    }
+
+    .flip-badge-card.flipped-good {
+      border-color: #9333EA;
+      background: linear-gradient(180deg, #FAF5FF 0%, #FFFFFF 100%);
+    }
+
+    .flip-badge-card img {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      margin-bottom: 6px;
+    }
+
+    .flip-tap-hint {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0284C7;
+      background: #E0F2FE;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .flip-back-detail {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #1E293B;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stall5-quiz-box {
+      margin-top: 12px;
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: 12px;
+      padding: 12px 14px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* 晚餐攤位總決選卡片 */
+    .final-pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .pick-col {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stall-option-btn {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13.5px;
+      line-height: 1.45;
+      transition: all 0.18s;
+    }
+
+    .stall-option-btn:hover {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+    }
+
+    .stall-option-btn.selected {
+      border-color: #10B981;
+      background: #ECFDF5;
+      box-shadow: 0 0 0 2px #10B981;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .handbook-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .hb-row {
+      background: #F8FAFC;
+      border-left: 5px solid #F59E0B;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .badge-gallery-hb {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-card-hb {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .badge-card-hb img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* 戰績卡片清單樣式 */
+    .rank-banner {
+      display: inline-block;
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin: 6px 0 4px;
+    }
+
+    .victory-card-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 16px;
+      display: grid;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .victory-card-list li {
+      background: #ECFDF5;
+      border: 1.5px solid #6EE7B7;
+      color: #065F46;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .victory-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-secondary-replay {
+      background: #FFFFFF;
+      border: 2px solid #10B981;
+      color: #065F46;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary-replay:hover {
+      background: #ECFDF5;
+    }
+
+    @media (max-width: 768px) {
+      .five-pill-bar { width: 100%; justify-content: center; }
+      .bucket-grid, .four-pillar-grid, .badge-duel-row, .flip-cards-stage, .stall4-scene-grid, .final-pick-grid, .badge-gallery-hb { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部明亮狀態列 -->
+  <header class="top-hud">
+    <div class="brand-box">
+      <span class="badge-stage">第六關｜夜市逐攤巡檢</span>
+      <span class="game-title">食安特務：我的日常飲食任務</span>
+    </div>
+
+    <!-- 食安五要自動打勾列 -->
+    <div class="five-pill-bar" aria-label="食安五要進度">
+      <span class="five-label">食安五要：</span>
+      <div class="five-item" id="pill-wash"><span class="chk">○</span> 洗</div>
+      <div class="five-item" id="pill-fresh"><span class="chk">○</span> 鮮</div>
+      <div class="five-item" id="pill-sep"><span class="chk">○</span> 分</div>
+      <div class="five-item" id="pill-heat"><span class="chk">○</span> 熱</div>
+      <div class="five-item" id="pill-store"><span class="chk">○</span> 存</div>
+    </div>
+
+    <div class="hud-actions">
+      <div class="score-pill">🛡️ 守護值：<span id="score-val">100</span></div>
+      <div class="combo-pill" id="combo-pill">🔥 連擊：<span id="combo-val">0</span></div>
+      <button class="btn-hud" id="btn-toggle-guide" onclick="toggleGuide()">💡 疑點提示框</button>
+      <button class="btn-hud" onclick="openModal('modal-handbook')">📘 食安手冊</button>
+      <button class="btn-hud" onclick="resetGame()">🔄 重新開始</button>
+      <button class="btn-hud btn-lobby" onclick="location.href='index.html'">🏠 返回大廳</button>
+    </div>
+  </header>
+
+  <!-- 16:9 場景主舞台 -->
+  <main class="stage-wrapper">
+    <div class="viewport-16-9" id="scene-container">
+      <img class="scene-bg" src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage6.jpeg" alt="台灣夜市美食攤位情境背景" />
+
+      <!-- 攤位 1（最左側，看板「現炸雞排・碳烤」） -->
+      <div class="hotspot" id="hs-stall1"
+           style="left: 0.5%; top: 2%; width: 31%; height: 93%;"
+           data-tip="現炸雞排・碳烤攤"
+           onclick="openStall('stall1')">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div class="center-check" aria-hidden="true">✔</div>
+        <div class="normal-badge-overlay" id="badge-stall1">現炸雞排・碳烤：已稽核列管</div>
+      </div>
+
+      <!-- 攤位 2（左二，看板「古早味滷味」） -->
+      <div class="hotspot" id="hs-stall2"
+           style="left: 31.8%; top: 13%; width: 15.2%; height: 63%;"
+           data-tip="古早味滷味攤"
+           onclick="openStall('stall2')">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div class="center-check" aria-hidden="true">✔</div>
+        <div class="normal-badge-overlay" id="badge-stall2">古早味滷味：已稽核列管</div>
+      </div>
+
+      <!-- 攤位 3（中左，看板「食品安全認證・衛生安心小吃」） -->
+      <div class="hotspot" id="hs-stall3"
+           style="left: 47.2%; top: 22%; width: 9.8%; height: 47%;"
+           data-tip="衛生安心小吃攤"
+           onclick="openStall('stall3')">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div class="center-check" aria-hidden="true">✔</div>
+        <div class="normal-badge-overlay" id="badge-stall3">衛生安心小吃：合格主餐攤</div>
+      </div>
+
+      <!-- 無害探索熱區：中央走道 -->
+      <div class="hotspot harmless-zone" id="hs-walkway"
+           style="left: 57%; top: 35%; width: 8.4%; height: 45%;"
+           data-tip="夜市中央走道"
+           onclick="inspectWalkway()">
+      </div>
+
+      <!-- 攤位 4（右二，看板「現調手搖飲」） -->
+      <div class="hotspot" id="hs-stall4"
+           style="left: 65.5%; top: 11%; width: 13.5%; height: 67%;"
+           data-tip="現調手搖飲攤"
+           onclick="openStall('stall4')">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div class="center-check" aria-hidden="true">✔</div>
+        <div class="normal-badge-overlay" id="badge-stall4">現調手搖飲：已稽核列管</div>
+      </div>
+
+      <!-- 攤位 5（最右側，看板「安心冷飲 4°C冷藏」） -->
+      <div class="hotspot" id="hs-stall5"
+           style="left: 79.2%; top: 1%; width: 20.5%; height: 97%;"
+           data-tip="安心冷飲冷藏攤"
+           onclick="openStall('stall5')">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div class="center-check" aria-hidden="true">✔</div>
+        <div class="normal-badge-overlay" id="badge-stall5">安心冷飲 4°C冷藏：合格飲料攤</div>
+      </div>
+
+      <!-- 中央走道探索浮動提示 -->
+      <div class="walkway-toast" id="walkway-toast"></div>
+    </div>
+
+    <!-- 底部晚餐決選與任務進度列 -->
+    <section class="bottom-dock">
+      <div class="checklist-group">
+        <div class="checklist-title">🍽️ 今晚夜市晚餐目標（逐攤巡檢後選出 1 杯飲料 ＋ 1 份主餐）：</div>
+        <div class="bag-slot" id="slot-drink">⬜ 1. 安心飲料攤（尚未選定）</div>
+        <div class="bag-slot" id="slot-main">⬜ 2. 安心主餐攤（尚未選定）</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="progress-text" style="font-size:13px; font-weight:800; color:#475569;">已巡檢攤位：0 / 5</span>
+        <button class="btn-checkout" onclick="openFinalPickModal()">🥢 決定今晚飲料與主餐攤位</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="hover-tooltip" id="hover-tip"></div>
+
+  <!-- 1. 開場任務說明視窗（LINE 對話模式） -->
+  <div class="modal-backdrop open" id="modal-intro">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <div class="modal-title">🕵️‍♂️ 食安特務任務簡報｜第六關：夜市巡檢</div>
+      </div>
+
+      <div class="line-phone-frame">
+        <div class="line-chat-header">
+          <span>💬 家人晚餐群組 (3)</span>
+          <span style="font-size:12px; opacity:0.85;">LINE</span>
+        </div>
+        <div class="line-chat-body">
+          <div class="line-msg-row">
+            <div class="line-avatar">👩</div>
+            <div class="line-bubble-wrap">
+              <div class="line-sender">媽媽</div>
+              <div class="line-bubble-line">
+                <div class="line-bubble">放學囉！今晚逛夜市，請你擔任食安特務幫全家把關晚餐！</div>
+                <span class="line-time">17:32</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="line-msg-row">
+            <div class="line-avatar">👩</div>
+            <div class="line-bubble-wrap">
+              <div class="line-sender">媽媽</div>
+              <div class="line-bubble-line">
+                <div class="line-bubble">巡檢完左右 5 個攤位後，挑「1 杯安心飲料＋1 份主餐」吧！</div>
+                <span class="line-time">17:32</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-primary" style="font-size:15.5px; padding:11px 24px;" onclick="startMission()">🕵️‍♂️ 接受任務，開始逛夜市</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 動態攤位檢視視窗 -->
+  <div class="modal-backdrop" id="modal-challenge">
+    <div class="modal-card" id="challenge-body"></div>
+  </div>
+
+  <!-- 3. 標章與夜市食安手冊視窗 -->
+  <div class="modal-backdrop" id="modal-handbook">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📘 官方食安標章與夜市食安五要手冊</div>
+        <button class="btn-close" onclick="closeModal('modal-handbook')">✕</button>
+      </div>
+      <div class="badge-gallery-hb">
+        <div class="badge-card-hb">
+          <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_gold.png" alt="夜市食品安全微笑標章金質獎" />
+          <div>
+            <strong>夜市食品安全微笑標章（金質獎）</strong><br>
+            依「人員衛生、製作環境衛生、食材溯源追蹤及病媒防治」4 大面向檢核，第 1 次評核通過核發（效期 2 年），掃描標章上的 QR Code 可連至食材登錄平台／攤商食材溯源系統查詢食材來源。
+          </div>
+        </div>
+        <div class="badge-card-hb">
+          <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_solver.png" alt="夜市食品安全微笑標章銀質獎" />
+          <div>
+            <strong>夜市食品安全微笑標章（銀質獎）</strong><br>
+            第 2 次評核通過核發（效期 2 年），後續並安排追蹤輔導與抽查，掃描 QR Code 同樣可查詢食材來源登錄資料。
+          </div>
+        </div>
+        <div class="badge-card-hb">
+          <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_excellent.png" alt="餐飲衛生管理分級評核優" />
+          <div>
+            <strong>餐飲衛生管理分級評核（紅色「優」）</strong><br>
+            衛福部食藥署與地方衛生局推動，代表餐飲業者在衛生自主管理與作業場所查核上達到較高標準，效期通常為 2 年。
+          </div>
+        </div>
+        <div class="badge-card-hb">
+          <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_good.png" alt="餐飲衛生管理分級評核良" />
+          <div>
+            <strong>餐飲衛生管理分級評核（紫色「良」）</strong><br>
+            涵蓋從業人員、作業場所、設施與品保制度等評核，代表通過評核並符合基本衛生管理規範，效期通常為 2 年。
+          </div>
+        </div>
+      </div>
+      <div class="handbook-grid">
+        <div class="hb-row"><strong>洗（要洗手）：</strong>接觸垃圾、抹布或擦汗摸頭髮後，應以肥皂及流動清水徹底洗手再處理食品。</div>
+        <div class="hb-row"><strong>鮮（要新鮮）：</strong>選擇具透明防塵罩、無蒼蠅停留的攤位；炸油若顏色深黑、持續大量起泡或有油耗味應避免購買。</div>
+        <div class="hb-row"><strong>分（生熟食分開）：</strong>生肉容器不可放在熟食上方（防止血水滴落），熟食應妥善遮蓋並與生食區隔。</div>
+        <div class="hb-row"><strong>熱（要澈底加熱）：</strong>復熱與烹調殺菌標準為中心溫度達 70°C 以上（一般烹調建議加熱至 75°C 更安全）。</div>
+        <div class="hb-row"><strong>存（注意保存溫度）：</strong>避免久放 7°C～60°C 危險溫度帶；冷藏食材須置於 7°C 以下冷藏（建議 5°C 以下保鮮效果更佳）。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 通關結算視窗（食安特務戰績卡） -->
+  <div class="modal-backdrop" id="modal-victory">
+    <div class="modal-card" style="max-width:540px; text-align:center; border-color:#10B981;">
+      <div style="font-size:46px; margin-bottom:4px;">🏆</div>
+      <div class="modal-title" style="justify-content:center; font-size:22px; color:#065F46;">第六關：食安特務戰績卡</div>
+      <div class="rank-banner" id="victory-rank">🏅 S 級夜市食安達人</div>
+      <ul class="victory-card-list" id="victory-summary"></ul>
+      <div class="victory-btn-row">
+        <button class="btn-secondary-replay" onclick="resetGame()">🔄 再挑戰一次本關</button>
+        <button class="btn-checkout" onclick="location.href='index.html'">🏠 返回遊戲大廳（查看菌菌診斷）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENE_IMG = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage6.jpeg";
+    const BADGE_GOLD = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_gold.png";
+    const BADGE_SILVER = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_solver.png";
+    const BADGE_GOOD = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_good.png";
+    const BADGE_EXCELLENT = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage6_excellent.png";
+
+    const stageWeaknesses = new Set();
+    const wrongAttempts = new Set();
+    const completedSteps = new Set();
+    let walkwayTimer = null;
+
+    const gameState = {
+      briefingRead: false,
+      score: 100,
+      streak: 0,
+      maxStreak: 0,
+      guideVisible: false,
+      stallsDone: {
+        stall1: false,
+        stall2: false,
+        stall3: false,
+        stall4: false,
+        stall5: false
+      },
+      principles: {
+        wash: false,
+        fresh: false,
+        sep: false,
+        heat: false,
+        store: false
+      },
+      // 攤位1：食安五要線索歸類
+      s1: { selectedClue: null, draggingClue: null, matched: { sep: false, heat: false, fresh: false } },
+      // 攤位2：室溫時間軸
+      s2: { hours: 0, checkedTime: false },
+      // 攤位3：【衛生安心小吃】四大面向稽核證據分派 ＋ 微笑標章金銀獎核發輪次 ＋ 互動 QR Code 掃碼追溯來源
+      s3: {
+        selectedEv: null,
+        draggingEv: null,
+        assigned: { staff: false, env: false, trace: false, pest: false },
+        goldRound: "",
+        silverRound: "",
+        qrScanned: false
+      },
+      // 攤位4：【現調手搖飲】4大區域現場衛生稽核判斷
+      s4: {
+        activeZone: null,
+        audited: { trash: false, milk: false, cup: false, ice: false }
+      },
+      // 攤位5：【安心冷飲 4°C冷藏】鏡頭對焦找標章 × 標章翻面看真相 ＋ 選攤決策題
+      s5: {
+        badgeFound: false,
+        flippedExc: false,
+        flippedGood: false,
+        quizSolved: false
+      },
+      pickedDrink: null,
+      pickedMain: null
+    };
+
+    const hoverTip = document.getElementById('hover-tip');
+    document.querySelectorAll('.hotspot').forEach(hs => {
+      hs.addEventListener('mouseenter', () => {
+        hoverTip.textContent = hs.dataset.tip;
+        hoverTip.style.display = 'block';
+      });
+      hs.addEventListener('mousemove', e => {
+        hoverTip.style.left = Math.min(window.innerWidth - 240, e.clientX + 14) + 'px';
+        hoverTip.style.top = Math.max(10, e.clientY - 36) + 'px';
+      });
+      hs.addEventListener('mouseleave', () => {
+        hoverTip.style.display = 'none';
+      });
+    });
+
+    function inspectWalkway() {
+      const toast = document.getElementById('walkway-toast');
+      toast.textContent = '🔍 走道地面保持乾燥整潔，請繼續點擊左右 5 個攤位逐一巡檢！';
+      toast.classList.add('show');
+      if (walkwayTimer) clearTimeout(walkwayTimer);
+      walkwayTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3400);
+    }
+
+    function startMission() {
+      gameState.briefingRead = true;
+      closeModal('modal-intro');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function toggleGuide() {
+      gameState.guideVisible = !gameState.guideVisible;
+      const btn = document.getElementById('btn-toggle-guide');
+      btn.classList.toggle('active-hint', gameState.guideVisible);
+      document.querySelectorAll('.hotspot:not(.harmless-zone)').forEach(el => {
+        el.classList.toggle('show-guide', gameState.guideVisible);
+      });
+    }
+
+    function deductScore(points) {
+      gameState.score = Math.max(0, gameState.score - points);
+      document.getElementById('score-val').textContent = gameState.score;
+    }
+
+    function recordWrongAttempt(attemptKey, points, weaknessText) {
+      if (weaknessText) {
+        stageWeaknesses.add(weaknessText);
+      }
+      if (!wrongAttempts.has(attemptKey)) {
+        wrongAttempts.add(attemptKey);
+        gameState.streak = 0;
+        deductScore(points);
+      }
+      updateHUD();
+    }
+
+    function recordCorrectStep(stepId) {
+      if (completedSteps.has(stepId)) return;
+      completedSteps.add(stepId);
+      gameState.streak += 1;
+      if (gameState.streak > gameState.maxStreak) {
+        gameState.maxStreak = gameState.streak;
+      }
+      if (gameState.streak >= 2) {
+        gameState.score += 2;
+      }
+      updateHUD();
+      const comboPill = document.getElementById('combo-pill');
+      comboPill.classList.remove('bump');
+      void comboPill.offsetWidth;
+      comboPill.classList.add('bump');
+    }
+
+    function updateHUD() {
+      document.getElementById('score-val').textContent = gameState.score;
+      document.getElementById('combo-val').textContent = gameState.streak;
+
+      ['wash', 'fresh', 'sep', 'heat', 'store'].forEach(k => {
+        const pill = document.getElementById('pill-' + k);
+        if (gameState.principles[k]) {
+          pill.classList.add('done');
+          pill.querySelector('.chk').textContent = '✔';
+        } else {
+          pill.classList.remove('done');
+          pill.querySelector('.chk').textContent = '○';
+        }
+      });
+
+      const allStalls = ['stall1', 'stall2', 'stall3', 'stall4', 'stall5'];
+      let doneCount = 0;
+
+      allStalls.forEach(id => {
+        const el = document.getElementById('hs-' + id);
+        if (gameState.stallsDone[id]) {
+          doneCount++;
+          el.classList.add('resolved');
+        } else {
+          el.classList.remove('resolved');
+        }
+      });
+
+      document.getElementById('progress-text').textContent = `已巡檢攤位：${doneCount} / 5`;
+
+      const slotDrink = document.getElementById('slot-drink');
+      const slotMain = document.getElementById('slot-main');
+
+      slotDrink.classList.toggle('filled', gameState.pickedDrink === 'stall5');
+      slotDrink.textContent = gameState.pickedDrink === 'stall5'
+        ? '✅ 1. 安心飲料：安心冷飲 4°C冷藏'
+        : '⬜ 1. 安心飲料攤（尚未選定）';
+
+      slotMain.classList.toggle('filled', gameState.pickedMain === 'stall3');
+      slotMain.textContent = gameState.pickedMain === 'stall3'
+        ? '✅ 2. 安心主餐：衛生安心小吃'
+        : '⬜ 2. 安心主餐攤（尚未選定）';
+    }
+
+    function openStall(stallId) {
+      if (!gameState.briefingRead) gameState.briefingRead = true;
+      const body = document.getElementById('challenge-body');
+      if (stallId === 'stall1') renderStall1(body);
+      else if (stallId === 'stall2') renderStall2(body);
+      else if (stallId === 'stall3') renderStall3(body);
+      else if (stallId === 'stall4') renderStall4(body);
+      else if (stallId === 'stall5') renderStall5(body);
+      openModal('modal-challenge');
+    }
+
+    /* ================= 攤位 1：【現炸雞排・碳烤】食安五要線索歸類 ================= */
+    function renderStall1(body) {
+      const m = gameState.s1.matched;
+      const activeClue = gameState.s1.selectedClue || gameState.s1.draggingClue;
+      const allMatched = m.sep && m.heat && m.fresh;
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">【現炸雞排・碳烤】<span class="tag-stall-type">互動模式：食安五要線索歸類</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 270%; background-position: 10% 58%;">
+          <div class="zoom-caption">觀察左側攤位：上層生肉盒滴血水、油鍋起泡、左下切開的肉丸中心生粉紅</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">先選取上方畫面線索，再「點擊或拖曳放入」下方對應的食安原則</div>
+          <div class="clue-tag-pool">
+            <button class="clue-pill-btn ${m.sep ? 'matched' : (activeClue === 'sep' ? 'selected' : '')}"
+                    draggable="${!m.sep}"
+                    ondragstart="dragStartS1(event, 'sep')"
+                    ondragend="dragEndS1()"
+                    onclick="selectS1Clue('sep')">
+              上層生肉盒血水滴落熟食
+            </button>
+            <button class="clue-pill-btn ${m.heat ? 'matched' : (activeClue === 'heat' ? 'selected' : '')}"
+                    draggable="${!m.heat}"
+                    ondragstart="dragStartS1(event, 'heat')"
+                    ondragend="dragEndS1()"
+                    onclick="selectS1Clue('heat')">
+              切開的肉丸中心呈生粉紅
+            </button>
+            <button class="clue-pill-btn ${m.fresh ? 'matched' : (activeClue === 'fresh' ? 'selected' : '')}"
+                    draggable="${!m.fresh}"
+                    ondragstart="dragStartS1(event, 'fresh')"
+                    ondragend="dragEndS1()"
+                    onclick="selectS1Clue('fresh')">
+              炸油深黃混濁且大量起泡
+            </button>
+          </div>
+
+          <div class="bucket-grid">
+            <div class="bucket-box ${m.fresh ? 'filled' : (activeClue ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="dropS1Bucket('fresh')"
+                 onclick="dropS1Bucket('fresh')">
+              <span>要新鮮（鮮）</span>
+              <small>${m.fresh ? '✔ 已歸類：炸油劣化起泡' : (activeClue ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</small>
+            </div>
+            <div class="bucket-box ${m.sep ? 'filled' : (activeClue ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="dropS1Bucket('sep')"
+                 onclick="dropS1Bucket('sep')">
+              <span>生熟食分開（分）</span>
+              <small>${m.sep ? '✔ 已歸類：生肉血水滴落' : (activeClue ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</small>
+            </div>
+            <div class="bucket-box ${m.heat ? 'filled' : (activeClue ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="dropS1Bucket('heat')"
+                 onclick="dropS1Bucket('heat')">
+              <span>要澈底加熱（熱）</span>
+              <small>${m.heat ? '✔ 已歸類：肉丸中心未熟' : (activeClue ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</small>
+            </div>
+          </div>
+
+          <div id="s1-fb" class="feedback-banner"></div>
+        </div>
+      `;
+
+      if (allMatched) {
+        const fb = document.getElementById('s1-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>評估完成！列管避開此攤</strong><br>此攤同時違反鮮、分、熱原則，易引發食物中毒應避開。';
+      }
+    }
+
+    function selectS1Clue(key) {
+      if (gameState.s1.matched[key]) return;
+      gameState.s1.selectedClue = (gameState.s1.selectedClue === key) ? null : key;
+      renderStall1(document.getElementById('challenge-body'));
+    }
+
+    function dragStartS1(e, key) {
+      if (gameState.s1.matched[key]) {
+        e.preventDefault();
+        return;
+      }
+      gameState.s1.draggingClue = key;
+      gameState.s1.selectedClue = key;
+      if (e.dataTransfer) e.dataTransfer.setData('text/plain', key);
+      setTimeout(() => renderStall1(document.getElementById('challenge-body')), 0);
+    }
+
+    function dragEndS1() {
+      gameState.s1.draggingClue = null;
+      renderStall1(document.getElementById('challenge-body'));
+    }
+
+    function dropS1Bucket(bucketKey) {
+      const sel = gameState.s1.selectedClue || gameState.s1.draggingClue;
+      const fb = document.getElementById('s1-fb');
+      if (!sel) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>請先選取上方線索</strong><br>先點選或拖曳上方黃色線索卡，再放入下方對應原則。';
+        return;
+      }
+      if (sel !== bucketKey) {
+        recordWrongAttempt(`s1_${sel}_to_${bucketKey}`, 5, '鮮・分・熱（誤判炸油劣化、生熟交叉污染或中心未熟）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>分類原則不正確喔！</strong><br>觀察是油品新鮮度、生熟交叉污染或中心未熟，再試一次。';
+        return;
+      }
+      gameState.s1.matched[bucketKey] = true;
+      gameState.s1.selectedClue = null;
+      gameState.s1.draggingClue = null;
+      recordCorrectStep(`s1_${bucketKey}`);
+
+      if (gameState.s1.matched.sep && gameState.s1.matched.heat && gameState.s1.matched.fresh) {
+        gameState.stallsDone.stall1 = true;
+        gameState.principles.sep = true;
+        gameState.principles.heat = true;
+        gameState.principles.fresh = true;
+        updateHUD();
+      }
+      renderStall1(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 攤位 2：【古早味滷味】室溫時間軸模擬 ================= */
+    function renderStall2(body) {
+      const d = gameState.s2;
+      const riskText = d.hours === 0
+        ? '剛擺上鐵盤（0 小時）：尚有餘溫'
+        : (d.hours <= 2
+          ? `無保溫設備擺放 ${d.hours} 小時：豆干、滷蛋已冷卻落入 7°C～60°C 危險溫度帶`
+          : `無保溫設備擺放 ${d.hours} 小時：熟食久放 7°C～60°C 危險溫度帶且無防塵罩，蒼蠅在周圍飛舞`);
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">【古早味滷味】<span class="tag-stall-type">互動模式：室溫時間模擬</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 310%; background-position: 39% 46%;">
+          <div class="zoom-caption">觀察左二攤位：開放式鐵盤無透明罩、無保溫設備且有蒼蠅飛舞</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">步驟 1：拖動時間軸至 3 小時以上，觀察無保溫設備下的變化</div>
+          <div class="timeline-box">
+            <div class="slider-row">
+              <strong>室溫擺放時間：</strong>
+              <input type="range" min="0" max="4" step="1" value="${d.hours}" oninput="updateS2Hours(this.value)" />
+              <span style="font-weight:900; color:#0369A1;">${d.hours} 小時</span>
+            </div>
+            <div style="padding:8px 12px; border-radius:8px; font-size:13px; font-weight:800; background:${d.hours >= 3 ? '#FEE2E2' : '#E0F2FE'}; color:${d.hours >= 3 ? '#991B1B' : '#075985'};">
+              ${riskText}
+            </div>
+          </div>
+
+          <div class="step-title">步驟 2：針對這種開放式室溫滷味攤，應該採取哪項行動？</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="chip-btn" ${!d.checkedTime ? 'disabled' : ''} onclick="judgeStall2('sauce')">請老闆多淋熱滷汁後直接夾取購買</button>
+            <button class="chip-btn" ${!d.checkedTime ? 'disabled' : ''} onclick="judgeStall2('inner')">改夾鐵盤最內側的滷蛋與豆干購買</button>
+            <button class="chip-btn" ${!d.checkedTime ? 'disabled' : ''} onclick="judgeStall2('avoid')">不在此攤購買，改找有防塵與保溫的攤位</button>
+          </div>
+          <div id="s2-fb" class="feedback-banner"></div>
+        </div>
+      `;
+
+      if (gameState.stallsDone.stall2) {
+        const fb = document.getElementById('s2-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>判斷正確！列管避開此攤</strong><br>熟食未保溫在 60°C 以上且無防塵遮蓋，應避開不買。';
+      }
+    }
+
+    function updateS2Hours(val) {
+      gameState.s2.hours = parseInt(val, 10);
+      if (gameState.s2.hours >= 3) gameState.s2.checkedTime = true;
+      renderStall2(document.getElementById('challenge-body'));
+    }
+
+    function judgeStall2(ans) {
+      const fb = document.getElementById('s2-fb');
+      if (ans !== 'avoid') {
+        recordWrongAttempt(`s2_${ans}`, 10, '存（熟食久放 7°C～60°C 危險溫度帶且無防塵遮蓋）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>這樣購買仍有風險！</strong><br>熟食久放 7°C～60°C 易滋生細菌，無防塵罩也易受飛蟲污染。';
+        return;
+      }
+      gameState.stallsDone.stall2 = true;
+      gameState.principles.store = true;
+      recordCorrectStep('s2_avoid');
+      updateHUD();
+      renderStall2(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 攤位 3：【衛生安心小吃】四大面向證據分派 ＋ 微笑標章金銀獎輪次 ＋ 互動 QR Code 掃碼追溯來源 ================= */
+    function renderStall3(body) {
+      const a = gameState.s3.assigned;
+      const activeEv = gameState.s3.selectedEv || gameState.s3.draggingEv;
+      const g = gameState.s3.goldRound;
+      const sv = gameState.s3.silverRound;
+      const scanned = gameState.s3.qrScanned;
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">【衛生安心小吃】<span class="tag-stall-type">互動模式：微笑標章四大面向稽核＋QR掃碼溯源</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="height:105px; background-image:url('${SCENE_IMG}'); background-size: 360%; background-position: 52% 43%;">
+          <div class="zoom-caption">夜市食品安全微笑標章依「人員衛生、製作環境衛生、食材溯源追蹤及病媒防治」4 大面向檢核！</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">任務 A：選取【稽核員現場紀錄】，再「點擊或拖曳放入」下方檢核面向</div>
+
+          <div class="evidence-pool">
+            <button class="ev-chip ${a.env ? 'placed' : (activeEv === 'env' ? 'selected' : '')}"
+                    draggable="${!a.env}"
+                    ondragstart="dragStartS3(event, 'env')"
+                    ondragend="dragEndS3()"
+                    onclick="selectS3Ev('env')">
+              熟食置於 65°C 保溫櫃，器具分區擺放
+            </button>
+            <button class="ev-chip ${a.pest ? 'placed' : (activeEv === 'pest' ? 'selected' : '')}"
+                    draggable="${!a.pest}"
+                    ondragstart="dragStartS3(event, 'pest')"
+                    ondragend="dragEndS3()"
+                    onclick="selectS3Ev('pest')">
+              食物區裝設透明防塵罩與加蓋垃圾桶，現場無蒼蠅
+            </button>
+            <button class="ev-chip ${a.staff ? 'placed' : (activeEv === 'staff' ? 'selected' : '')}"
+                    draggable="${!a.staff}"
+                    ondragstart="dragStartS3(event, 'staff')"
+                    ondragend="dragEndS3()"
+                    onclick="selectS3Ev('staff')">
+              店員配戴整潔工作帽、口罩與手套，手部乾淨無飾品
+            </button>
+            <button class="ev-chip ${a.trace ? 'placed' : (activeEv === 'trace' ? 'selected' : '')}"
+                    draggable="${!a.trace}"
+                    ondragstart="dragStartS3(event, 'trace')"
+                    ondragend="dragEndS3()"
+                    onclick="selectS3Ev('trace')">
+              備妥肉品蔬菜進貨單據與原料來源清單
+            </button>
+          </div>
+
+          <div class="four-pillar-grid">
+            <div class="pillar-slot-card ${a.staff ? 'solved' : (activeEv ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="assignS3Pillar('staff')"
+                 onclick="assignS3Pillar('staff')">
+              <div class="pillar-top"><span>① 人員衛生</span><span>${a.staff ? '✔ 已歸檔' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入')}</span></div>
+              <div class="pillar-assigned">${a.staff ? '店員配戴整潔工作帽、口罩與手套，手部乾淨無飾品' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</div>
+            </div>
+
+            <div class="pillar-slot-card ${a.env ? 'solved' : (activeEv ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="assignS3Pillar('env')"
+                 onclick="assignS3Pillar('env')">
+              <div class="pillar-top"><span>② 製作環境衛生</span><span>${a.env ? '✔ 已歸檔' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入')}</span></div>
+              <div class="pillar-assigned">${a.env ? '熟食置於 65°C 保溫櫃，器具分區擺放' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</div>
+            </div>
+
+            <div class="pillar-slot-card ${a.trace ? 'solved' : (activeEv ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="assignS3Pillar('trace')"
+                 onclick="assignS3Pillar('trace')">
+              <div class="pillar-top"><span>③ 食材溯源追蹤</span><span>${a.trace ? '✔ 已歸檔' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入')}</span></div>
+              <div class="pillar-assigned">${a.trace ? '備妥肉品蔬菜進貨單據與原料來源清單' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</div>
+            </div>
+
+            <div class="pillar-slot-card ${a.pest ? 'solved' : (activeEv ? 'ready-drop' : '')}"
+                 ondragover="event.preventDefault()"
+                 ondrop="assignS3Pillar('pest')"
+                 onclick="assignS3Pillar('pest')">
+              <div class="pillar-top"><span>④ 病媒防治</span><span>${a.pest ? '✔ 已歸檔' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入')}</span></div>
+              <div class="pillar-assigned">${a.pest ? '食物區裝設透明防塵罩與加蓋垃圾桶，現場無蒼蠅' : (activeEv ? '👆 點擊放入此格' : '點擊或拖曳放入此格')}</div>
+            </div>
+          </div>
+
+          <div class="step-title">任務 B：判定「夜市食品安全微笑標章」金質獎與銀質獎的核發評核輪次（效期皆為 2 年）</div>
+          <div class="badge-duel-row">
+            <div class="badge-duel-card">
+              <img src="${BADGE_GOLD}" alt="金質獎" />
+              <div class="badge-duel-body">
+                <strong>金質獎核發時機：</strong>
+                <div class="toggle-pill-group">
+                  <div class="toggle-pill ${g === '1st' ? 'picked' : ''}" onclick="setS3Round('gold','1st')">第 1 次評核通過</div>
+                  <div class="toggle-pill ${g === '2nd' ? 'picked' : ''}" onclick="setS3Round('gold','2nd')">第 2 次評核通過</div>
+                </div>
+              </div>
+            </div>
+            <div class="badge-duel-card">
+              <img src="${BADGE_SILVER}" alt="銀質獎" />
+              <div class="badge-duel-body">
+                <strong>銀質獎核發時機：</strong>
+                <div class="toggle-pill-group">
+                  <div class="toggle-pill ${sv === '1st' ? 'picked' : ''}" onclick="setS3Round('silver','1st')">第 1 次評核通過</div>
+                  <div class="toggle-pill ${sv === '2nd' ? 'picked' : ''}" onclick="setS3Round('silver','2nd')">第 2 次評核通過</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-title">任務 C：點擊左側標章上的 QR Code 圖示，實測掃碼追溯食材來源</div>
+          <div class="qr-phone-box">
+            <div class="qr-code-target ${scanned ? 'scanned' : ''}" onclick="scanS3QR()" title="點擊掃描 QR Code">
+              <svg class="qr-svg-icon" viewBox="0 0 24 24">
+                <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm3 3h2v2h-2v-2zm-3 2h2v3h-2v-3zm3 2h5v1h-5v-1zm3-4h2v3h-2v-3z"/>
+              </svg>
+              <span style="font-size:11px; font-weight:900; color:${scanned ? '#059669' : '#0369A1'}; margin-top:2px;">
+                ${scanned ? '已掃碼' : '點我掃碼'}
+              </span>
+            </div>
+
+            <div class="qr-result-panel">
+              ${scanned
+                ? `<strong>📱 掃描成功！已連線【食材登錄平台／攤商食材溯源系統】查詢到完整食材來源：</strong>
+                   <div class="trace-tag-row">
+                     <span class="trace-chip">🥩 國產溫體豬肉（來源牧場與屠宰場）</span>
+                     <span class="trace-chip">🥬 當季高麗菜（產地合作社）</span>
+                   </div>`
+                : `<strong>消費者購買前只要掃描標章上的 QR Code：</strong><br>
+                   就能直接連上【食材登錄平台／攤商食材溯源系統】，清楚查到這攤使用的肉品與蔬菜來源，吃得更安心！`}
+            </div>
+          </div>
+
+          <div style="text-align:right; margin-top:10px;">
+            <button class="btn-primary" onclick="verifyStall3()">送出【衛生安心小吃】四大面向與標章驗證</button>
+          </div>
+          <div id="s3-fb" class="feedback-banner"></div>
+        </div>
+      `;
+
+      if (gameState.stallsDone.stall3) {
+        const fb = document.getElementById('s3-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>驗證通過！列為合格主餐攤</strong><br>符合微笑標章四大面向並可掃碼溯源，安心列入晚餐候選。';
+      }
+    }
+
+    function selectS3Ev(key) {
+      if (gameState.s3.assigned[key]) return;
+      gameState.s3.selectedEv = (gameState.s3.selectedEv === key) ? null : key;
+      renderStall3(document.getElementById('challenge-body'));
+    }
+
+    function dragStartS3(e, key) {
+      if (gameState.s3.assigned[key]) {
+        e.preventDefault();
+        return;
+      }
+      gameState.s3.draggingEv = key;
+      gameState.s3.selectedEv = key;
+      if (e.dataTransfer) e.dataTransfer.setData('text/plain', key);
+      setTimeout(() => renderStall3(document.getElementById('challenge-body')), 0);
+    }
+
+    function dragEndS3() {
+      gameState.s3.draggingEv = null;
+      renderStall3(document.getElementById('challenge-body'));
+    }
+
+    function assignS3Pillar(pillarKey) {
+      const sel = gameState.s3.selectedEv || gameState.s3.draggingEv;
+      const fb = document.getElementById('s3-fb');
+      if (!sel) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>請先選取稽核紀錄</strong><br>先點選或拖曳上方黃色紀錄卡，再放入下方檢核面向。';
+        return;
+      }
+      if (sel !== pillarKey) {
+        recordWrongAttempt(`s3_${sel}_to_${pillarKey}`, 5, '標章（混淆微笑標章四大面向檢核分類）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>檢核面向不符喔！</strong><br>比對紀錄屬於人員、環境、溯源或病媒防治，再放一次。';
+        return;
+      }
+      gameState.s3.assigned[pillarKey] = true;
+      gameState.s3.selectedEv = null;
+      gameState.s3.draggingEv = null;
+      recordCorrectStep(`s3_${pillarKey}`);
+      renderStall3(document.getElementById('challenge-body'));
+    }
+
+    function setS3Round(medal, val) {
+      if (medal === 'gold') gameState.s3.goldRound = val;
+      if (medal === 'silver') gameState.s3.silverRound = val;
+      renderStall3(document.getElementById('challenge-body'));
+    }
+
+    function scanS3QR() {
+      gameState.s3.qrScanned = true;
+      recordCorrectStep('s3_qr');
+      renderStall3(document.getElementById('challenge-body'));
+    }
+
+    function verifyStall3() {
+      const a = gameState.s3.assigned;
+      const fb = document.getElementById('s3-fb');
+      if (!a.staff || !a.env || !a.trace || !a.pest) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>尚未完成四大面向歸類</strong><br>請先將 4 張稽核紀錄全數放入正確的檢核面向欄位。';
+        return;
+      }
+      if (gameState.s3.goldRound !== '1st' || gameState.s3.silverRound !== '2nd') {
+        recordWrongAttempt(`s3_rounds_${gameState.s3.goldRound}_${gameState.s3.silverRound}`, 10, '標章（誤判微笑標章金銀質獎評核輪次）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>金銀質獎輪次選錯囉！</strong><br>第 1 次通過核發金質獎，第 2 次通過核發銀質獎。';
+        return;
+      }
+      if (!gameState.s3.qrScanned) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>尚未掃描 QR Code</strong><br>請點擊任務 C 的 QR Code 圖示，實測查詢食材來源。';
+        return;
+      }
+      gameState.stallsDone.stall3 = true;
+      recordCorrectStep('s3_verify');
+      updateHUD();
+      renderStall3(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 攤位 4：【現調手搖飲】4大區域現場衛生稽核判斷 ================= */
+    const stall4ZoneMeta = {
+      trash: {
+        title: '區域 ① 攤前垃圾桶與店員雙手',
+        desc: '店員剛壓緊滿出來的垃圾袋，隨即直接拿起飲料杯。',
+        isHazard: true,
+        okTitle: '<strong>揪出違規！碰垃圾未洗手</strong><br>雙手碰垃圾後應以肥皂洗淨再拿杯子，避免病菌沾染杯緣。',
+        errTitle: '<strong>這裡藏有食安違規！</strong><br>碰垃圾未洗手或鮮奶未 7°C 以下冷藏，皆易造成污染。',
+        weakness: '洗（未察覺店員碰垃圾袋後未洗手即拿飲料杯）'
+      },
+      cup: {
+        title: '區域 ② 封膜機與吸管收納盒',
+        desc: '單支包裝吸管整齊收在加蓋盒內，封膜機正常運作。',
+        isHazard: false,
+        okTitle: '<strong>查驗完成！此區正常合格</strong><br>單支吸管加蓋收納可防塵防蟲，請繼續檢查其他區域。',
+        errTitle: '<strong>這區符合衛生規範！</strong><br>吸管加蓋收納與價目標示清楚皆屬正常，請點選正常合格。',
+        weakness: '稽核（誤判加蓋吸管盒與正常封膜機為食安違規）'
+      },
+      milk: {
+        title: '區域 ③ 木檯面上的白色鮮奶瓶',
+        desc: '白色鮮奶瓶放在常溫木桌上，旁邊沒有冰塊或冰箱。',
+        isHazard: true,
+        okTitle: '<strong>揪出違規！鮮奶未冷藏保存</strong><br>鮮奶須置於 7°C 以下冷藏，常溫擺放易腐敗變質。',
+        errTitle: '<strong>這裡藏有食安違規！</strong><br>碰垃圾未洗手或鮮奶未 7°C 以下冷藏，皆易造成污染。',
+        weakness: '存（未察覺鮮奶放置於常溫木桌未冷藏）'
+      },
+      ice: {
+        title: '區域 ④ 價目表與甜度冰塊告示',
+        desc: '價目表標示清楚，牆面張貼微糖、無糖與去冰選項。',
+        isHazard: false,
+        okTitle: '<strong>查驗完成！此區正常合格</strong><br>價目與甜度標示清楚屬正常項目，請繼續檢查其他區域。',
+        errTitle: '<strong>這區符合衛生規範！</strong><br>吸管加蓋收納與價目標示清楚皆屬正常，請點選正常合格。',
+        weakness: '稽核（誤判清楚的價目與甜度標示為食安違規）'
+      }
+    };
+
+    function renderStall4(body, customFeedbackHTML = '', customFeedbackType = '') {
+      const aud = gameState.s4.audited;
+      const activeZ = gameState.s4.activeZone;
+      const foundBoth = aud.trash && aud.milk;
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">【現調手搖飲】<span class="tag-stall-type">互動模式：現場衛生稽核判斷</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 310%; background-position: 73% 48%;">
+          <div class="zoom-caption">點擊下方 4 個攤位現場區域觀察動作與設備，判斷「正常合格」或「發現食安違規」！</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">步驟 1：點擊下方 4 個區域逐一稽核（判斷正確才會亮燈）</div>
+          <div class="stall4-scene-grid">
+            ${['trash', 'cup', 'milk', 'ice'].map(zKey => {
+              const info = stall4ZoneMeta[zKey];
+              const isAudited = aud[zKey];
+              const cardClass = isAudited
+                ? (info.isHazard ? 'found-hazard' : 'safe-zone')
+                : (activeZ === zKey ? 'active-audit' : '');
+              const badgeLabel = isAudited
+                ? (info.isHazard ? '🚨 已判定違規' : '✅ 已判定合格')
+                : (activeZ === zKey ? '🔍 稽核判斷中' : '點擊稽核');
+              return `
+                <div class="inspect-zone-card ${cardClass}" onclick="selectS4Zone('${zKey}')">
+                  <div class="zone-header">
+                    <span>${info.title}</span>
+                    <span style="font-size:12px; color:${isAudited ? (info.isHazard ? '#B91C1C' : '#065F46') : '#0369A1'};">${badgeLabel}</span>
+                  </div>
+                  <div class="zone-desc">${info.desc}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${activeZ && !aud[activeZ] ? `
+            <div class="mini-audit-box">
+              <div style="font-size:13.5px; font-weight:900; color:#0F172A;">
+                🔎 請判斷【${stall4ZoneMeta[activeZ].title}】的衛生狀況：
+              </div>
+              <div class="mini-audit-btns">
+                <button class="btn-audit-choice" onclick="judgeS4Zone('${activeZ}', false)">✅ 正常合格</button>
+                <button class="btn-audit-choice" onclick="judgeS4Zone('${activeZ}', true)">🚨 發現食安違規</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="step-title">步驟 2：揪出 2 項違規後，對此手搖飲攤做出最終行動</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="chip-btn" ${!foundBoth ? 'disabled' : ''} onclick="judgeStall4('reject')">不在此攤購買，改找有冷藏與洗手設備的攤位</button>
+            <button class="chip-btn" ${!foundBoth ? 'disabled' : ''} onclick="judgeStall4('tea_only')">改點不加鮮奶的純紅茶並請店員立即製作</button>
+            <button class="chip-btn" ${!foundBoth ? 'disabled' : ''} onclick="judgeStall4('wipe')">請店員先用乾抹布擦拭雙手後再幫忙搖飲料</button>
+          </div>
+          <div id="s4-fb" class="feedback-banner ${customFeedbackType}">${customFeedbackHTML}</div>
+        </div>
+      `;
+
+      if (gameState.stallsDone.stall4 && !customFeedbackHTML) {
+        const fb = document.getElementById('s4-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>抓漏成功！列管避開此攤</strong><br>同時違反洗與存原則，已成功避開高風險手搖飲攤。';
+      }
+    }
+
+    function selectS4Zone(zone) {
+      gameState.s4.activeZone = zone;
+      const info = stall4ZoneMeta[zone];
+      if (gameState.s4.audited[zone]) {
+        renderStall4(document.getElementById('challenge-body'), info.okTitle, 'success');
+      } else {
+        renderStall4(document.getElementById('challenge-body'));
+      }
+    }
+
+    function judgeS4Zone(zone, userSaysHazard) {
+      const info = stall4ZoneMeta[zone];
+      if (userSaysHazard !== info.isHazard) {
+        recordWrongAttempt(`s4_zone_${zone}_${userSaysHazard}`, 5, info.weakness);
+        renderStall4(document.getElementById('challenge-body'), info.errTitle, 'error');
+        return;
+      }
+      gameState.s4.audited[zone] = true;
+      gameState.s4.activeZone = null;
+      recordCorrectStep(`s4_zone_${zone}`);
+      renderStall4(document.getElementById('challenge-body'), info.okTitle, 'success');
+    }
+
+    function judgeStall4(ans) {
+      const fb = document.getElementById('s4-fb');
+      if (ans !== 'reject') {
+        recordWrongAttempt(`s4_final_${ans}`, 10, '洗（誤以為手部沾染垃圾病菌可用乾抹布擦除或改點純茶）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>這樣購買仍有中毒風險！</strong><br>店員手部已沾垃圾病菌，改點純茶或用乾抹布擦手都無法除菌。';
+        return;
+      }
+      gameState.stallsDone.stall4 = true;
+      gameState.principles.wash = true;
+      recordCorrectStep('s4_reject');
+      updateHUD();
+      renderStall4(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 攤位 5：【安心冷飲 4°C冷藏】鏡頭對焦找標章 × 標章翻面看真相 ＋ 選攤決策題 ================= */
+    function renderStall5(body) {
+      const s5 = gameState.s5;
+      const bothFlipped = s5.flippedExc && s5.flippedGood;
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">【安心冷飲 4°C冷藏】<span class="tag-stall-type">互動模式：鏡頭找標章 × 翻面比較 × 選攤決策</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+
+        <div class="subgame-panel">
+          <div class="step-title">
+            ${s5.badgeFound
+              ? '✅ 已對焦攤位張貼的衛福部【餐飲衛生管理分級評核】標章！點擊下方兩枚標章翻面比較「優」與「良」：'
+              : '🔍 第一步：這攤冷藏櫃維持 4°C 低溫且設備整潔，請在攤位上找出並點擊張貼的官方標章！'}
+          </div>
+
+          <div class="stall5-zoom-interactive ${s5.badgeFound ? 'focused' : ''}"
+               style="background-image:url('${SCENE_IMG}'); background-size: ${s5.badgeFound ? '420%' : '265%'}; background-position: ${s5.badgeFound ? '92% 48%' : '90% 54%'};">
+            <div class="badge-hotspot-target ${s5.badgeFound ? 'found' : ''}" onclick="findS5Badge()" title="點擊對焦官方標章">
+              ${s5.badgeFound
+                ? `<div style="display:flex; align-items:center; gap:8px;">
+                     <img src="${BADGE_EXCELLENT}" style="width:42px; height:42px; object-fit:contain;" alt="餐飲衛生管理分級評核優" />
+                     <div style="font-size:12.5px; font-weight:900; color:#065F46; line-height:1.35;">
+                       衛福部餐飲衛生管理分級評核<br>由食藥署與地方衛生局推動（效期 2 年）
+                     </div>
+                   </div>`
+                : `<span style="background:rgba(255,255,255,0.92); color:#B45309; font-size:12px; font-weight:900; padding:4px 9px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">點擊查看標章</span>`}
+            </div>
+            <div class="zoom-caption">
+              ${s5.badgeFound
+                ? '鏡頭已對焦！評核涵蓋從業人員、作業場所、設施與品保制度，效期通常為 2 年'
+                : '提示：觀察冷藏櫃玻璃與攤位前方的官方認證貼紙'}
+            </div>
+          </div>
+
+          ${s5.badgeFound ? `
+            <div class="flip-cards-stage">
+              <div class="flip-badge-card ${s5.flippedExc ? 'flipped-exc' : ''}" onclick="flipS5Card('exc')">
+                ${!s5.flippedExc
+                  ? `<img src="${BADGE_EXCELLENT}" alt="紅色優標章" />
+                     <strong style="font-size:15px; color:#B91C1C;">紅色「優」EXCELLENT</strong>
+                     <span class="flip-tap-hint">👆 點擊翻面看評定標準</span>`
+                  : `<div class="flip-back-detail">
+                       <div style="font-size:15px; font-weight:900; color:#B91C1C; margin-bottom:6px;">🏅 紅色「優」EXCELLENT</div>
+                       代表業者在<strong>衛生自主管理與作業場所查核上達到「較高標準」</strong>！<br>
+                       <small style="color:#64748B;">（效期通常為 2 年，期滿需重新評核）</small>
+                     </div>`}
+              </div>
+
+              <div class="flip-badge-card ${s5.flippedGood ? 'flipped-good' : ''}" onclick="flipS5Card('good')">
+                ${!s5.flippedGood
+                  ? `<img src="${BADGE_GOOD}" alt="紫色良標章" />
+                     <strong style="font-size:15px; color:#7E22CE;">紫色「良」GOOD</strong>
+                     <span class="flip-tap-hint">👆 點擊翻面看評定標準</span>`
+                  : `<div class="flip-back-detail">
+                       <div style="font-size:15px; font-weight:900; color:#7E22CE; margin-bottom:6px;">🎖️ 紫色「良」GOOD</div>
+                       代表通過衛生局評核，<strong>符合「基本衛生管理規範」</strong>！<br>
+                       <small style="color:#64748B;">（效期通常為 2 年，同樣是安心飲食好選擇）</small>
+                     </div>`}
+              </div>
+            </div>
+          ` : ''}
+
+          ${bothFlipped ? `
+            <div class="stall5-quiz-box">
+              <div class="step-title" style="color:#92400E; margin-bottom:8px;">
+                🤔 選攤決策情境題：隔壁飲料店貼「紫色良」，這攤貼「紅色優」，兩攤都有 4°C 冷藏櫃。同學問：「紫色良是不是不合格、不能買？」
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="chip-btn" onclick="judgeStall5('both_ok')">✅ 兩攤都合格安心買，「良」與「優」皆通過衛生評核（效期 2 年）。</button>
+                <button class="chip-btn" onclick="judgeStall5('only_exc')">❌ 只有紅色「優」才合格，看到紫色「良」要立刻避開。</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div id="s5-fb" class="feedback-banner"></div>
+        </div>
+      `;
+
+      if (gameState.stallsDone.stall5) {
+        const fb = document.getElementById('s5-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>辨識完成！列為合格飲料攤</strong><br>具 4°C 冷藏且通過分級評核，優與良皆可安心選購。';
+      }
+    }
+
+    function findS5Badge() {
+      if (gameState.s5.badgeFound) return;
+      gameState.s5.badgeFound = true;
+      recordCorrectStep('s5_badge');
+      renderStall5(document.getElementById('challenge-body'));
+    }
+
+    function flipS5Card(type) {
+      if (type === 'exc') gameState.s5.flippedExc = true;
+      if (type === 'good') gameState.s5.flippedGood = true;
+      renderStall5(document.getElementById('challenge-body'));
+    }
+
+    function judgeStall5(ans) {
+      const fb = document.getElementById('s5-fb');
+      if (ans !== 'both_ok') {
+        recordWrongAttempt('s5_quiz_only_exc', 10, '標章（誤以為餐飲衛生分級評核紫色良不合格）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>觀念再確認一下喔！</strong><br>紫色「良」與紅色「優」皆通過衛生評核，效期 2 年可安心買。';
+        return;
+      }
+      gameState.s5.quizSolved = true;
+      gameState.stallsDone.stall5 = true;
+      recordCorrectStep('s5_quiz');
+      updateHUD();
+      renderStall5(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 晚餐總決選 ================= */
+    function openFinalPickModal() {
+      const allDone = Object.values(gameState.stallsDone).every(Boolean);
+      const body = document.getElementById('challenge-body');
+
+      if (!allDone) {
+        const names = {
+          stall1: '【現炸雞排・碳烤】（最左側攤位）',
+          stall2: '【古早味滷味】（左二攤位）',
+          stall3: '【衛生安心小吃】（中左攤位）',
+          stall4: '【現調手搖飲】（右二攤位）',
+          stall5: '【安心冷飲 4°C冷藏】（最右側攤位）'
+        };
+        const missing = Object.keys(names).filter(k => !gameState.stallsDone[k]).map(k => names[k]);
+
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">請先巡檢完所有 5 個攤位再決定晚餐</div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          <p style="font-size:14.5px; line-height:1.6;">還有以下攤位尚未完成巡檢，請先點擊畫面檢視：</p>
+          <ul style="font-size:14px; line-height:1.8; color:#B91C1C; font-weight:800;">
+            ${missing.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+          <div style="text-align:right;">
+            <button class="btn-primary" onclick="closeModal('modal-challenge')">返回夜市繼續逛攤位</button>
+          </div>
+        `;
+        openModal('modal-challenge');
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">晚餐總決選：選出 1 家飲料攤 ＋ 1 家主餐攤</div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <p style="font-size:14px; color:#475569; margin:0 0 12px;">
+          請根據剛才逐攤巡檢與標章驗證的結果，分別點選今晚要購買的飲料攤與主餐攤：
+        </p>
+
+        <div class="final-pick-grid">
+          <div class="pick-col">
+            <div class="step-title">選擇今晚的飲料攤（選 1 家）</div>
+            <button class="stall-option-btn ${gameState.pickedDrink === 'stall4' ? 'selected' : ''}" onclick="chooseFinal('drink', 'stall4')">
+              <strong>【現調手搖飲】</strong><br>
+              <small>店員剛壓滿溢垃圾袋便拿杯子，鮮奶瓶置於常溫木桌上。</small>
+            </button>
+            <button class="stall-option-btn ${gameState.pickedDrink === 'stall5' ? 'selected' : ''}" onclick="chooseFinal('drink', 'stall5')">
+              <strong>【安心冷飲 4°C冷藏】</strong><br>
+              <small>飲品置於 4°C 冷藏櫃，並貼有餐飲衛生管理分級評核標章。</small>
+            </button>
+          </div>
+
+          <div class="pick-col">
+            <div class="step-title">選擇今晚的主餐攤（選 1 家）</div>
+            <button class="stall-option-btn ${gameState.pickedMain === 'stall1' ? 'selected' : ''}" onclick="chooseFinal('main', 'stall1')">
+              <strong>【現炸雞排・碳烤】</strong><br>
+              <small>生肉盒放在熟食上方，炸油深黃起泡，肉丸中心粉紅。</small>
+            </button>
+            <button class="stall-option-btn ${gameState.pickedMain === 'stall3' ? 'selected' : ''}" onclick="chooseFinal('main', 'stall3')">
+              <strong>【衛生安心小吃】</strong><br>
+              <small>熟食置於 65°C 保溫櫃並加防塵罩，貼有微笑標章與 QR Code。</small>
+            </button>
+            <button class="stall-option-btn ${gameState.pickedMain === 'stall2' ? 'selected' : ''}" onclick="chooseFinal('main', 'stall2')">
+              <strong>【古早味滷味】</strong><br>
+              <small>滷味置於開放式常溫鐵盤，未加透明防塵罩且周圍有飛蟲。</small>
+            </button>
+          </div>
+        </div>
+
+        <div id="final-fb" class="feedback-banner"></div>
+        <div style="text-align:right; margin-top:12px;">
+          <button class="btn-checkout" onclick="submitDinner()">確認購買晚餐並過關</button>
+        </div>
+      `;
+      openModal('modal-challenge');
+    }
+
+    function chooseFinal(type, stallId) {
+      if (type === 'drink') gameState.pickedDrink = stallId;
+      if (type === 'main') gameState.pickedMain = stallId;
+      updateHUD();
+      openFinalPickModal();
+    }
+
+    function submitDinner() {
+      const fb = document.getElementById('final-fb');
+      if (!gameState.pickedDrink || !gameState.pickedMain) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>尚未選滿兩項晚餐！</strong><br>請分別點選 1 家安心飲料攤與 1 家安心主餐攤再送出。';
+        return;
+      }
+
+      if (gameState.pickedDrink !== 'stall5' || gameState.pickedMain !== 'stall3') {
+        recordWrongAttempt(`final_${gameState.pickedDrink}_${gameState.pickedMain}`, 10, '綜合決選（誤選未符合衛生規範之夜市攤位）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>選到有食安疑慮的攤位！</strong><br>請挑選設備合格且具官方認證標章的飲料攤與主餐攤。';
+        return;
+      }
+
+      recordCorrectStep('final_dinner');
+      closeModal('modal-challenge');
+
+      // 計算本關新增菌菌值並自動寫入 localStorage.foodSafetyAgentData.stages['stage6']
+      const germAdded = Math.max(0, 100 - gameState.score);
+      let agentData = { stages: {} };
+      try {
+        const raw = localStorage.getItem('foodSafetyAgentData');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            agentData = parsed;
+            if (!agentData.stages || typeof agentData.stages !== 'object') {
+              agentData.stages = {};
+            }
+          }
+        }
+      } catch (e) {
+        agentData = { stages: {} };
+      }
+
+      agentData.stages['stage6'] = {
+        cleared: true,
+        score: gameState.score,
+        germAdded: germAdded,
+        weaknesses: Array.from(stageWeaknesses)
+      };
+
+      try {
+        localStorage.setItem('foodSafetyAgentData', JSON.stringify(agentData));
+      } catch (e) {}
+
+      // 特務稱號評級與戰績卡片清單（每項一行重點，≤ 22 字）
+      const rankTitle = gameState.score >= 95 ? '🏅 S 級夜市食安達人' : '🎖️ A 級夜市巡檢員';
+      document.getElementById('victory-rank').textContent = rankTitle;
+      document.getElementById('victory-summary').innerHTML = `
+        <li>🛡️ 最終守護值：${gameState.score} 分</li>
+        <li>🔥 最高連續答對：${gameState.maxStreak} 連擊</li>
+        <li>🥤 安心飲料：安心冷飲 4°C冷藏</li>
+        <li>🍱 安心主餐：衛生安心小吃</li>
+        <li>🚫 成功避開：雞排・滷味・手搖飲</li>
+        <li>🦠 本關新增菌菌值：+${germAdded} 點</li>
+      `;
+      openModal('modal-victory');
+    }
+
+    function resetGame() {
+      stageWeaknesses.clear();
+      wrongAttempts.clear();
+      completedSteps.clear();
+      gameState.score = 100;
+      gameState.streak = 0;
+      gameState.maxStreak = 0;
+      gameState.stallsDone = { stall1: false, stall2: false, stall3: false, stall4: false, stall5: false };
+      gameState.principles = { wash: false, fresh: false, sep: false, heat: false, store: false };
+      gameState.s1 = { selectedClue: null, draggingClue: null, matched: { sep: false, heat: false, fresh: false } };
+      gameState.s2 = { hours: 0, checkedTime: false };
+      gameState.s3 = { selectedEv: null, draggingEv: null, assigned: { staff: false, env: false, trace: false, pest: false }, goldRound: "", silverRound: "", qrScanned: false };
+      gameState.s4 = { activeZone: null, audited: { trash: false, milk: false, cup: false, ice: false } };
+      gameState.s5 = { badgeFound: false, flippedExc: false, flippedGood: false, quizSolved: false };
+      gameState.pickedDrink = null;
+      gameState.pickedMain = null;
+      updateHUD();
+      closeModal('modal-victory');
+      closeModal('modal-challenge');
+      openModal('modal-intro');
+    }
+
+    updateHUD();
+  </script>
+</body>
+</html>

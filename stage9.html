@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第九關：食物中毒緊急應變｜食安特務：我的日常飲食任務</title>
+  <style>
+    :root {
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #EF4444;
+      --rose-dark: #DC2626;
+      --rose-light: #FEE2E2;
+      --blue: #0284C7;
+      --blue-dark: #0369A1;
+      --blue-light: #E0F2FE;
+      --ink: #0F172A;
+      --slate: #475569;
+      --border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 55%, #FEF3C7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 頂部導覽列（與總部大廳一致，可一鍵連回 index.html） */
+    .top-hud {
+      width: 100%;
+      max-width: 1320px;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #FDE68A;
+      box-shadow: 0 4px 16px rgba(14, 116, 144, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .btn-back-lobby {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      border: 1.5px solid #93C5FD;
+      background: #EFF6FF;
+      color: #0369A1;
+      font-weight: 900;
+      font-size: 13.5px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .btn-back-lobby:hover {
+      background: #DBEAFE;
+      transform: translateY(-1px);
+    }
+
+    .stage-title-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge-emergency {
+      background: linear-gradient(135deg, #EF4444, #EA580C);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12.5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .stage-main-title {
+      font-size: 17.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .score-pill {
+      background: var(--emerald-light);
+      border: 1.5px solid var(--emerald);
+      color: #065F46;
+      font-weight: 900;
+      font-size: 13.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* 四幕式進度條 */
+    .stepper {
+      width: 100%;
+      max-width: 1320px;
+      padding: 14px 20px 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .step-chip {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--slate);
+      transition: all 0.2s;
+    }
+
+    .step-chip.active {
+      border-color: var(--amber);
+      background: #FFFBEB;
+      color: #92400E;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.16);
+    }
+
+    .step-chip.done {
+      border-color: var(--emerald);
+      background: #ECFDF5;
+      color: #065F46;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-chip.active .step-num {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .step-chip.done .step-num {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    /* 主雙欄舞台 */
+    .stage-workspace {
+      width: 100%;
+      max-width: 1320px;
+      padding: 16px 20px 36px;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* 左側場景卡片 */
+    .scene-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid #FDE68A;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .scene-topbar {
+      padding: 12px 16px;
+      background: #FFFBEB;
+      border-bottom: 1.5px solid #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scene-loc {
+      font-size: 15px;
+      font-weight: 900;
+      color: #92400E;
+    }
+
+    .scene-half-tag {
+      font-size: 12px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #0369A1;
+      border: 1.5px solid #BAE6FD;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .scene-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+
+    .scene-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.35s ease;
+    }
+
+    .scene-img.night {
+      filter: brightness(0.84) contrast(1.05);
+    }
+
+    /* 第二幕：便當攔截熱點按鈕 */
+    .bento-hotspot {
+      position: absolute;
+      right: 12%;
+      bottom: 14%;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid #EA580C;
+      color: #9A3412;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(234, 88, 12, 0.38);
+      animation: bouncePulse 1.5s infinite;
+      z-index: 10;
+    }
+
+    @keyframes bouncePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* 場景內右下/左下輔助圖卡 */
+    .pip-aid {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 185px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 2.5px solid var(--emerald);
+      border-radius: 14px;
+      padding: 7px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      text-align: center;
+      z-index: 9;
+      animation: popUp 0.24s ease-out;
+    }
+
+    .pip-aid img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #F8FAFC;
+      border-radius: 9px;
+      display: block;
+    }
+
+    .pip-label {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #065F46;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .scene-story {
+      padding: 13px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    /* 右側任務互動面板 */
+    .task-panel {
+      background: rgba(255, 255, 255, 0.97);
+      border: 2.5px solid #CBD5E1;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .act-tag {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--blue-dark);
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .prompt-card {
+      background: #F8FAFC;
+      border-left: 4px solid var(--amber);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* 等長防猜題選項按鈕 */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: #FFFBEB;
+      transform: translateX(2px);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-light);
+      color: #991B1B;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-light);
+      color: #065F46;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    /* 第三幕：居家桌面四選一排除網格 */
+    .desk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .desk-item {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 15px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+    }
+
+    .desk-item:hover:not(.eliminated):not(.kept) {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .desk-item img, .desk-item .svg-holder {
+      width: 100%;
+      height: 104px;
+      object-fit: contain;
+      background: #F8FAFC;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desk-item-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .desk-item.eliminated {
+      opacity: 0.55;
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      cursor: default;
+    }
+
+    .desk-item.eliminated::after {
+      content: "❌ 已排除";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--rose);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .desk-item.kept {
+      border-color: var(--emerald);
+      background: #ECFDF5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      cursor: default;
+    }
+
+    .desk-item.kept::after {
+      content: "✅ 正確補水";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 第四幕：急診紅旗分流卡 */
+    .er-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .er-card.done-home {
+      border-color: var(--emerald);
+      background: #ECFDF5;
+    }
+
+    .er-card.done-er {
+      border-color: var(--rose);
+      background: #FEF2F2;
+    }
+
+    .er-symptom {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .er-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .er-choice-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.8px solid #CBD5E1;
+      background: #F8FAFC;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .er-choice-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: #E0F2FE;
+    }
+
+    .er-feedback {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    /* 提示與回饋框 */
+    .feedback-banner {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+      animation: popUp 0.2s ease-out;
+    }
+
+    .feedback-banner.hint {
+      background: #FFFBEB;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+    }
+
+    .feedback-banner.ok {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+    }
+
+    .btn-next-step {
+      width: 100%;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 13px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+      display: none;
+      transition: all 0.2s;
+    }
+
+    .btn-next-step.show {
+      display: block;
+    }
+
+    .btn-next-step:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    /* 通關結算彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border: 3px solid #10B981;
+      border-radius: 22px;
+      max-width: 580px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      animation: popUp 0.24s ease-out;
+    }
+
+    .rank-pill {
+      display: inline-block;
+      margin: 0 auto;
+      background: #D1FAE5;
+      color: #065F46;
+      border: 1.5px solid #10B981;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .takeaway-item {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .takeaway-item strong {
+      display: block;
+      font-size: 13.5px;
+      color: #0369A1;
+      margin-bottom: 3px;
+    }
+
+    .takeaway-item span {
+      font-size: 12.5px;
+      color: #334155;
+      font-weight: 700;
+      line-height: 1.4;
+      display: block;
+    }
+
+    .modal-footer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-replay {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-return-index {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-return-index:hover {
+      filter: brightness(1.06);
+    }
+
+    @media (max-width: 900px) {
+      .stage-workspace { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .pip-aid { width: 145px; }
+    }
+
+    @media (max-width: 520px) {
+      .takeaway-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="top-hud">
+    <a href="index.html" class="btn-back-lobby">← 返回任務總部大廳</a>
+    <div class="stage-title-box">
+      <span class="badge-emergency">🚨 緊急應變演練</span>
+      <span class="stage-main-title">第九關：食物中毒緊急應變</span>
+    </div>
+    <div class="score-pill" id="score-pill">🛡️ 應變守護值：100 分</div>
+  </header>
+
+  <!-- 四幕進度條 -->
+  <nav class="stepper" aria-label="應變任務進度">
+    <div class="step-chip active" id="step-chip-1"><span class="step-num">1</span><span>校內・氣道防護</span></div>
+    <div class="step-chip" id="step-chip-2"><span class="step-num">2</span><span>校內・檢體攔截</span></div>
+    <div class="step-chip" id="step-chip-3"><span class="step-num">3</span><span>校外・居家補水</span></div>
+    <div class="step-chip" id="step-chip-4"><span class="step-num">4</span><span>校外・急診紅旗</span></div>
+  </nav>
+
+  <!-- 主互動區 -->
+  <main class="stage-workspace">
+    <!-- 左側場景區 -->
+    <section class="scene-panel">
+      <div class="scene-topbar">
+        <span class="scene-loc" id="scene-loc">🏫 校內健康中心</span>
+        <span class="scene-half-tag" id="scene-half">上半場：校內突發應變</span>
+      </div>
+      <div class="scene-viewport">
+        <img id="scene-img" class="scene-img" src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage9.jpeg" alt="第九關場景" />
+        <div id="scene-overlay"></div>
+      </div>
+      <div class="scene-story" id="scene-story">
+        午休時阿翔突然臉色發白、不斷乾嘔，你陪他來到健康中心，校護正準備聯絡家長，請先協助確認安全姿勢！
+      </div>
+    </section>
+
+    <!-- 右側任務面板 -->
+    <section class="task-panel" id="task-panel"></section>
+  </main>
+
+  <!-- 通關結算彈窗 -->
+  <div class="modal-backdrop" id="summary-modal">
+    <div class="modal-box">
+      <div class="rank-pill" id="final-rank">🥇 金牌食安應變特務</div>
+      <h2 style="margin:0; font-size:22px; font-weight:900;">🎉 第九關緊急應變演練完成！</h2>
+      <p style="margin:0; font-size:14px; font-weight:700; color:var(--slate);" id="final-desc">
+        你已掌握校內外食物中毒的正確應變流程！
+      </p>
+      <div class="takeaway-grid">
+        <div class="takeaway-item">
+          <strong>1. 氣道防護不嗆咳</strong>
+          <span>清醒前傾、臉朝下；昏迷有呼吸擺復甦姿勢並打 119。</span>
+        </div>
+        <div class="takeaway-item">
+          <strong>2. 剩食密封 4°C 冷藏</strong>
+          <span>攔截剩餘便當與包裝交校護冷藏，不丟廚餘也不冷凍。</span>
+        </div>
+        <div class="takeaway-item">
+          <strong>3. 居家小口慢喝補水</strong>
+          <span>喝白開水或口服電解質液，不亂吃止瀉藥與高糖飲料。</span>
+        </div>
+        <div class="takeaway-item">
+          <strong>4. 紅旗警訊立刻送醫</strong>
+          <span>無尿脫水、視力重影或吞嚥困難立刻 119 並通報 1919。</span>
+        </div>
+      </div>
+      <div class="modal-footer-btns">
+        <button type="button" class="btn-replay" onclick="restartStage9()">🔄 再演練一次</button>
+        <a href="index.html" class="btn-return-index">🏠 返回任務總部大廳</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ASSETS = {
+      water: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage9_water.jpeg",
+      throwup: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage9_throwup.png",
+      lie: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage9_lie.png",
+      bag: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage9_bag.png",
+      drink: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage9_drink.jpeg",
+      home_bg: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage9_home.jpeg",
+      school_bg: "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage9.jpeg"
+    };
+
+    const STORAGE_KEY = "foodSafetyAgentData";
+    const sceneImgEl = document.getElementById("scene-img");
+
+    function setImgWithFallback(imgEl, remoteUrl, localFile) {
+      imgEl.onerror = function() {
+        if (!this.dataset.fallbackUsed) {
+          this.dataset.fallbackUsed = "1";
+          this.src = localFile;
+        }
+      };
+      imgEl.dataset.fallbackUsed = "";
+      imgEl.src = remoteUrl;
+    }
+
+    setImgWithFallback(sceneImgEl, ASSETS.school_bg, "bg_stage9.jpeg");
+
+    let score = 100;
+    let act1Step = 0;
+    let bentoCaught = false;
+    let eliminatedCount = 0;
+    let triageDoneCount = 0;
+
+    function changeScore(delta) {
+      score = Math.max(60, score + delta);
+      document.getElementById("score-pill").textContent = `🛡️ 應變守護值：${score} 分`;
+    }
+
+    function updateStepper(activeAct) {
+      for (let i = 1; i <= 4; i++) {
+        const chip = document.getElementById("step-chip-" + i);
+        chip.classList.remove("active", "done");
+        if (i < activeAct) chip.classList.add("done");
+        else if (i === activeAct) chip.classList.add("active");
+      }
+    }
+
+    function updateScene(mode, storyText, overlayHtml = "") {
+      const locEl = document.getElementById("scene-loc");
+      const halfEl = document.getElementById("scene-half");
+      const overlayEl = document.getElementById("scene-overlay");
+      sceneImgEl.classList.remove("night");
+
+      if (mode === "school") {
+        locEl.textContent = "🏫 校內健康中心";
+        halfEl.textContent = "上半場：校內突發應變";
+        setImgWithFallback(sceneImgEl, ASSETS.school_bg, "bg_stage9.jpeg");
+      } else if (mode === "home") {
+        locEl.textContent = "🏡 校外居家客廳";
+        halfEl.textContent = "下半場：校外居家照護";
+        setImgWithFallback(sceneImgEl, ASSETS.home_bg, "bg_stage9_home.jpeg");
+      } else if (mode === "home-night") {
+        locEl.textContent = "🌙 校外居家客廳（夜間觀察）";
+        halfEl.textContent = "下半場：急診紅旗快篩";
+        setImgWithFallback(sceneImgEl, ASSETS.home_bg, "bg_stage9_home.jpeg");
+        sceneImgEl.classList.add("night");
+      }
+
+      document.getElementById("scene-story").textContent = storyText;
+      overlayEl.innerHTML = overlayHtml;
+    }
+
+    function renderPip(remoteUrl, localFile, label) {
+      document.getElementById("scene-overlay").innerHTML = `
+        <div class="pip-aid">
+          <img src="${remoteUrl}" alt="${label}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${localFile}';}" />
+          <div class="pip-label">${label}</div>
+        </div>
+      `;
+    }
+
+    // ===== 第一幕：校內氣道防護與通報 =====
+    const act1Data = [
+      {
+        tag: "第一幕・步驟 1 / 3（校內突發）",
+        title: "同學意識清醒但一直想吐",
+        question: "阿翔現在意識清醒、反胃想吐，第一時間該讓他怎麼做？",
+        options: [
+          { text: "身體前傾、臉部朝下對準袋子", correct: true, msg: "答對了！身體前傾臉朝下能避免嘔吐物倒流嗆進氣管。" },
+          { text: "仰頭靠在椅背深呼吸忍住不吐", correct: false, hint: "再想想：仰頭會讓嘔吐物往咽喉倒流，反而更容易嗆咳窒息！" },
+          { text: "扶去廁所用手指挖喉嚨催吐", correct: false, hint: "危險迷思！自行催吐可能灼傷食道，還容易把嘔吐物吸入肺部。" },
+          { text: "用力拍打上背部幫他拍出來", correct: false, hint: "這樣不妥：拍背會刺激咽喉反射，容易造成嘔吐物嗆入呼吸道。" }
+        ],
+        onOk: () => renderPip(ASSETS.throwup, "stage9_throwup.png", "✅ 清醒嘔吐：前傾臉朝下")
+      },
+      {
+        tag: "第一幕・步驟 2 / 3（校內突發）",
+        title: "突發意識不清但仍有呼吸",
+        question: "若同學突然昏迷叫不醒、但還有呼吸，應立刻擺什麼姿勢？",
+        options: [
+          { text: "擺成側躺復甦姿勢並打 119", correct: true, msg: "正確！復甦姿勢能維持呼吸道暢通，並讓口水或嘔吐物自然流出。" },
+          { text: "平躺墊高枕頭保持頭部朝上", correct: false, hint: "危險！昏迷平躺時舌頭易後倒、嘔吐物也容易直接堵住氣管。" },
+          { text: "扶坐起來搖晃肩膀大聲叫醒", correct: false, hint: "昏迷時硬扶坐起或劇烈搖晃無助清醒，應先確保氣道暢通並求救。" },
+          { text: "先餵幾口溫開水幫他潤喉提神", correct: false, hint: "絕對禁止！意識不清時餵水會直接嗆進肺部引發吸入性肺炎。" }
+        ],
+        onOk: () => renderPip(ASSETS.lie, "stage9_lie.png", "✅ 昏迷有呼吸：復甦姿勢側躺")
+      },
+      {
+        tag: "第一幕・步驟 3 / 3（校內通報）",
+        title: "班上出現多位同學不適",
+        question: "同班已有 3 人吃同款便當後上吐下瀉，接下來該怎麼做？",
+        options: [
+          { text: "立刻通知老師與校護啟動通報", correct: true, msg: "完全正確！2 人以上吃同食物出現相似症狀即屬疑似食物中毒，須立即通報大人與醫護人員。" },
+          { text: "等明天觀察有沒有更多人發作", correct: false, hint: "不能拖延！群聚症狀出現時必須第一時間通報學校與衛生單位追查來源。" },
+          { text: "去合作社買運動飲料請大家喝", correct: false, hint: "集體不適不能自行買飲料處理，應立刻交由校護評估並通報。" },
+          { text: "請同學各自回家休息別驚動學校", correct: false, hint: "隱匿或各自返家會延誤就醫與食安調查，一定要立刻通知師長！" }
+        ],
+        onOk: () => {}
+      }
+    ];
+
+    function renderAct1() {
+      updateStepper(1);
+      const q = act1Data[act1Step];
+      if (act1Step === 0) {
+        updateScene("school", "午休時阿翔突然臉色發白、不斷乾嘔，你陪他來到健康中心，請先協助安全姿勢與通報判斷！");
+      }
+
+      const panel = document.getElementById("task-panel");
+      panel.innerHTML = `
+        <div class="act-tag">${q.tag}</div>
+        <h2 class="task-title">${q.title}</h2>
+        <div class="prompt-card">${q.question}</div>
+        <div class="options-stack" id="act1-opts"></div>
+        <div class="feedback-banner" id="act1-fb"></div>
+        <button type="button" class="btn-next-step" id="act1-next">${act1Step < 2 ? "繼續下一步 →" : "進入第二幕：檢體攔截 →"}</button>
+      `;
+
+      const list = document.getElementById("act1-opts");
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          const fb = document.getElementById("act1-fb");
+          if (opt.correct) {
+            list.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+            btn.classList.add("correct");
+            fb.className = "feedback-banner show ok";
+            fb.textContent = "✅ " + opt.msg;
+            q.onOk();
+            const nextBtn = document.getElementById("act1-next");
+            nextBtn.classList.add("show");
+            nextBtn.onclick = () => {
+              if (act1Step < 2) {
+                act1Step++;
+                renderAct1();
+              } else {
+                renderAct2();
+              }
+            };
+          } else {
+            if (!btn.classList.contains("wrong")) {
+              changeScore(-5);
+              btn.classList.add("wrong");
+              btn.disabled = true;
+            }
+            fb.className = "feedback-banner show hint";
+            fb.textContent = "💡 " + opt.hint;
+          }
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    // ===== 第二幕：校內檢體攔截與冷藏 =====
+    function renderAct2() {
+      bentoCaught = false;
+      updateStepper(2);
+      updateScene(
+        "school",
+        "值日生正要把阿翔吃剩的便當倒進廚餘桶！請先點擊畫面上的「攔截剩餘便當」按鈕。",
+        `<button type="button" class="bento-hotspot" onclick="handleCatchBento()">🍱 點擊攔截剩餘便當！</button>`
+      );
+
+      const panel = document.getElementById("task-panel");
+      panel.innerHTML = `
+        <div class="act-tag">第二幕・校內食安追查</div>
+        <h2 class="task-title">倒掉就沒了！搶救可疑便當</h2>
+        <div class="prompt-card" id="act2-prompt">步驟 1：請在左側畫面點擊「攔截剩餘便當」，避免證據被倒進廚餘桶！</div>
+        <div class="options-stack" id="act2-opts" style="display:none;"></div>
+        <div class="feedback-banner" id="act2-fb"></div>
+        <button type="button" class="btn-next-step" id="act2-next">進入下半場：校外居家照護 →</button>
+      `;
+    }
+
+    window.handleCatchBento = function() {
+      if (bentoCaught) return;
+      bentoCaught = true;
+      renderPip(ASSETS.bag, "stage9_bag.png", "📦 已密封保留剩餘食物與包裝");
+      document.getElementById("scene-story").textContent = "成功攔截！已將剩餘便當與包裝裝入夾鏈袋密封，準備交給校護保存送驗。";
+      document.getElementById("act2-prompt").textContent = "步驟 2：密封好的剩餘便當與包裝，該請校護保存在哪種溫層？";
+
+      const opts = [
+        { text: "放入 4°C 冷藏室等待衛生局採檢", correct: true, msg: "答對了！檢體應密封後 4°C 冷藏保存，才能完整保留細菌與毒素供化驗。" },
+        { text: "放進 -18°C 冷凍庫結冰殺菌保存", correct: false, hint: "常見陷阱！冷凍結冰會破壞部分細菌結構，反而會導致檢驗失敗喔。" },
+        { text: "綁緊袋口放在教室陰涼處即可", correct: false, hint: "室溫會讓細菌持續大量繁殖，影響衛生局判讀原本的污染程度！" },
+        { text: "倒掉剩菜只留空便當盒給大人", correct: false, hint: "剩餘食物本體與外包裝都必須完整保留，才能追查是哪道菜出問題。" }
+      ];
+
+      const list = document.getElementById("act2-opts");
+      list.style.display = "flex";
+      opts.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          const fb = document.getElementById("act2-fb");
+          if (opt.correct) {
+            list.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+            btn.classList.add("correct");
+            fb.className = "feedback-banner show ok";
+            fb.textContent = "✅ " + opt.msg;
+            const nextBtn = document.getElementById("act2-next");
+            nextBtn.classList.add("show");
+            nextBtn.onclick = renderAct3;
+          } else {
+            if (!btn.classList.contains("wrong")) {
+              changeScore(-5);
+              btn.classList.add("wrong");
+              btn.disabled = true;
+            }
+            fb.className = "feedback-banner show hint";
+            fb.textContent = "💡 " + opt.hint;
+          }
+        };
+        list.appendChild(btn);
+      });
+    };
+
+    // ===== 第三幕：校外居家補水與排除偏方 =====
+    function renderAct3() {
+      eliminatedCount = 0;
+      updateStepper(3);
+      updateScene("home", "【場景切換：校外居家】放學回家後阿翔仍持續水瀉、精神虛弱，媽媽準備了幾樣東西在客廳桌上。");
+
+      const deskItems = [
+        {
+          id: "drink",
+          name: "超商高糖運動飲料（大口冰飲）",
+          isTrap: true,
+          img: ASSETS.drink,
+          local: "stage9_drink.jpeg",
+          msg: "已排除！市售運動飲料糖分過高、電解質不足，大口冰飲會加劇滲透壓腹瀉。"
+        },
+        {
+          id: "med",
+          name: "家中常備止瀉成藥（先吃兩顆）",
+          isTrap: true,
+          svg: `<svg viewBox="0 0 120 90" width="96" height="72"><rect x="24" y="20" width="72" height="44" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/><circle cx="46" cy="42" r="9" fill="#FFF" stroke="#DC2626" stroke-width="2.5"/><circle cx="74" cy="42" r="9" fill="#DC2626"/><text x="60" y="80" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">未經醫囑止瀉藥</text></svg>`,
+          msg: "已排除！急性食物中毒腹瀉是在排毒，自行吃止瀉藥會把毒素鎖在腸道裡！"
+        },
+        {
+          id: "soup",
+          name: "濃郁油膩熱雞湯（趁熱喝一碗）",
+          isTrap: true,
+          svg: `<svg viewBox="0 0 120 90" width="96" height="72"><path d="M24 42 C24 68, 96 68, 96 42 Z" fill="#FBBF24" stroke="#B45309" stroke-width="3"/><ellipse cx="60" cy="42" rx="36" ry="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/><circle cx="50" cy="42" r="3" fill="#EA580C"/><circle cx="68" cy="41" r="4" fill="#EA580C"/><text x="60" y="80" text-anchor="middle" font-size="11" font-weight="900" fill="#92400E">高油脂濃湯</text></svg>`,
+          msg: "已排除！腸胃發炎時油脂與濃湯會加重消化負擔，反而更容易引發嘔吐腹瀉。"
+        },
+        {
+          id: "water",
+          name: "白開水／口服電解質液（小口慢喝）",
+          isTrap: false,
+          img: ASSETS.water,
+          local: "stage9_water.jpeg",
+          msg: "不能排除這項喔！這才是唯一正確的補水選擇，請先點掉其他 3 樣危險物品。"
+        }
+      ];
+
+      const panel = document.getElementById("task-panel");
+      panel.innerHTML = `
+        <div class="act-tag">第三幕・校外居家照護（已排除 <span id="elim-num">0</span> / 3 樣危險品）</div>
+        <h2 class="task-title">桌面安全篩選：點掉 3 樣危險偏方</h2>
+        <div class="prompt-card">阿翔意識清楚無嗆咳，請點擊排除桌上 3 樣會害他更嚴重的物品，留下唯一正確補水物！</div>
+        <div class="desk-grid" id="desk-grid"></div>
+        <div class="feedback-banner" id="act3-fb"></div>
+        <button type="button" class="btn-next-step" id="act3-next">進入第四幕：夜間急診紅旗篩檢 →</button>
+      `;
+
+      const grid = document.getElementById("desk-grid");
+      deskItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "desk-item";
+        card.id = "desk-" + item.id;
+        card.innerHTML = item.img
+          ? `<img src="${item.img}" alt="${item.name}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${item.local}';}" /><div class="desk-item-name">${item.name}</div>`
+          : `<div class="svg-holder">${item.svg}</div><div class="desk-item-name">${item.name}</div>`;
+
+        card.onclick = () => {
+          const fb = document.getElementById("act3-fb");
+          if (card.classList.contains("eliminated") || card.classList.contains("kept")) return;
+
+          if (!item.isTrap) {
+            changeScore(-5);
+            fb.className = "feedback-banner show hint";
+            fb.textContent = "💡 " + item.msg;
+            return;
+          }
+
+          card.classList.add("eliminated");
+          eliminatedCount++;
+          document.getElementById("elim-num").textContent = eliminatedCount;
+          fb.className = "feedback-banner show ok";
+          fb.textContent = "🗑️ " + item.msg;
+
+          if (eliminatedCount === 3) {
+            const safeCard = document.getElementById("desk-water");
+            safeCard.classList.add("kept");
+            fb.className = "feedback-banner show ok";
+            fb.textContent = "✅ 太棒了！只留下「白開水或藥局口服電解質液」，記得用湯匙小口慢喝避免刺激嘔吐。";
+            const nextBtn = document.getElementById("act3-next");
+            nextBtn.classList.add("show");
+            nextBtn.onclick = renderAct4;
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // ===== 第四幕：夜間急診紅旗快篩 =====
+    function renderAct4() {
+      triageDoneCount = 0;
+      updateStepper(4);
+      updateScene("home-night", "【夜間觀察時間】晚上 10 點，如果阿翔出現以下不同狀況，請協助媽媽判定是否必須立刻送急診！");
+
+      const cases = [
+        {
+          id: "a",
+          symptom: "狀況 A：已停止嘔吐、排尿正常，能用湯匙小口喝水",
+          needER: false,
+          okMsg: "判定正確！症狀趨緩且無脫水跡象，可在家清淡飲食並持續觀察。",
+          errMsg: "再評估看看：目前沒有脫水或神經重症跡象，可先在家休息觀察喔。"
+        },
+        {
+          id: "b",
+          symptom: "狀況 B：超過 6 小時完全沒排尿、嘴唇乾裂、連喝一口水都吐",
+          needER: true,
+          okMsg: "判定正確！這是「嚴重脫水」警訊，無法口服補水時必須立刻打 119 送急診打點滴！",
+          errMsg: "危險！超過 6 小時無尿且無法喝水代表嚴重脫水，硬撐在家會有休克風險，必須立刻送急診！"
+        },
+        {
+          id: "c",
+          symptom: "狀況 C：看東西出現重影、眼皮下垂、講話大舌頭（或高燒帶血便）",
+          needER: true,
+          okMsg: "判定正確！這是「神經毒素（如肉毒桿菌）」或嚴重感染紅旗警訊，務必立刻送急診並請大人打 1919 通報！",
+          errMsg: "極度危險！視力重影與吞嚥講話困難可能影響呼吸肌，一分鐘都不能拖，必須立刻打 119 送急診！"
+        }
+      ];
+
+      const panel = document.getElementById("task-panel");
+      panel.innerHTML = `
+        <div class="act-tag">第四幕・夜間急診紅旗快篩（已完成 <span id="triage-num">0</span> / 3 組）</div>
+        <h2 class="task-title">急診分流判讀：現在要衝醫院嗎？</h2>
+        <div id="er-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <button type="button" class="btn-next-step" id="btn-finish">完成第九關・查看應變總結 🏆</button>
+      `;
+
+      const list = document.getElementById("er-list");
+      cases.forEach(c => {
+        const box = document.createElement("div");
+        box.className = "er-card";
+        box.innerHTML = `
+          <div class="er-symptom">${c.symptom}</div>
+          <div class="er-btn-row">
+            <button type="button" class="er-choice-btn" data-er="0">🏠 在家觀察休息</button>
+            <button type="button" class="er-choice-btn" data-er="1">🚑 立刻打 119 送急診</button>
+          </div>
+          <div class="er-feedback" id="er-fb-${c.id}"></div>
+        `;
+
+        const btns = box.querySelectorAll(".er-choice-btn");
+        btns.forEach(btn => {
+          btn.onclick = () => {
+            const pickedER = btn.dataset.er === "1";
+            const fbEl = document.getElementById("er-fb-" + c.id);
+            if (pickedER === c.needER) {
+              btns.forEach(b => b.disabled = true);
+              box.classList.add(c.needER ? "done-er" : "done-home");
+              fbEl.style.color = c.needER ? "#991B1B" : "#065F46";
+              fbEl.textContent = "✅ " + c.okMsg;
+              triageDoneCount++;
+              document.getElementById("triage-num").textContent = triageDoneCount;
+              if (triageDoneCount === 3) {
+                const finBtn = document.getElementById("btn-finish");
+                finBtn.classList.add("show");
+                finBtn.onclick = finishStage9;
+              }
+            } else {
+              changeScore(-5);
+              fbEl.style.color = "#92400E";
+              fbEl.textContent = "💡 " + c.errMsg;
+            }
+          };
+        });
+        list.appendChild(box);
+      });
+    }
+
+    function finishStage9() {
+      try {
+        localStorage.setItem("foodSafety_stage9_completed", "true");
+        localStorage.setItem("foodSafety_stage9_score", String(score));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const db = raw ? JSON.parse(raw) : { stages: {} };
+        db.stage9 = { cleared: true, score: score };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+
+      const rank = score >= 95 ? "🥇 金牌食安應變特務" : score >= 80 ? "🥈 銀牌食安守護特務" : "🥉 合格食安應變特務";
+      document.getElementById("final-rank").textContent = rank;
+      document.getElementById("final-desc").textContent = `應變守護值：${score} 分｜你已成功完成校內與校外雙情境演練！`;
+      document.getElementById("summary-modal").classList.add("open");
+    }
+
+    function restartStage9() {
+      score = 100;
+      act1Step = 0;
+      document.getElementById("score-pill").textContent = "🛡️ 應變守護值：100 分";
+      document.getElementById("summary-modal").classList.remove("open");
+      renderAct1();
+    }
+
+    renderAct1();
+  </script>
+</body>
+</html>

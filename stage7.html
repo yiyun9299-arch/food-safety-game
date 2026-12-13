@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食安特務：我的日常飲食任務｜第七關：傳統市場</title>
+  <style>
+    :root {
+      --sky-top: #E0F2FE;
+      --cream-bg: #FFFDF7;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #EF4444;
+      --rose-dark: #DC2626;
+      --rose-light: #FEE2E2;
+      --blue: #0284C7;
+      --blue-light: #E0F2FE;
+      --ink: #1E293B;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 55%, #FEF3C7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 頂部明亮狀態列 */
+    .top-hud {
+      width: 100%;
+      max-width: 1360px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #FDE68A;
+      box-shadow: 0 4px 16px rgba(14, 116, 144, 0.08);
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-stage {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .game-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    /* 食安五要自動打勾列 */
+    .five-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #E2E8F0;
+    }
+
+    .five-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369A1;
+      margin-right: 2px;
+    }
+
+    .five-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #64748B;
+      border: 1.5px solid #CBD5E1;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .five-item.done {
+      background: var(--emerald-light);
+      color: #065F46;
+      border-color: var(--emerald);
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .score-pill {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-hud {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-hud:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .btn-hud.active-hint {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1D4ED8;
+    }
+
+    /* 主遊戲區：維持 16:9 比例 */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1360px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .viewport-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      border: 3px solid #FFFFFF;
+      background: #FFFBEB;
+    }
+
+    .scene-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(1.03) contrast(1.02);
+    }
+
+    /* 互動熱區設計 */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: all 0.25s ease;
+      z-index: 5;
+    }
+
+    /* 呼吸燈微光小圓點（尚未解決時顯示，支援平板/手機觸控引導） */
+    .pulse-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(255, 251, 235, 0.92);
+      border: 2px solid rgba(245, 158, 11, 0.9);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      pointer-events: none;
+      z-index: 6;
+      animation: pulseDotGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDotGlow {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.92);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+        opacity: 0.85;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.18);
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+        opacity: 1;
+      }
+    }
+
+    .hotspot.resolved .pulse-dot {
+      display: none;
+    }
+
+    .hotspot.show-guide {
+      border: 2.5px dashed rgba(245, 158, 11, 0.94);
+      background: rgba(254, 243, 199, 0.24);
+      animation: pulseGuide 2s infinite;
+    }
+
+    @keyframes pulseGuide {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    .hotspot:hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.78), 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 統一過關視覺回饋：綠色實線外框 + 中央圓形大勾勾 + 底部綠色膠囊標籤 */
+    .hotspot.resolved {
+      border: 2.5px solid #10B981;
+      background: rgba(16, 185, 129, 0.14);
+      animation: none;
+    }
+
+    .hotspot.resolved:hover {
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.85);
+    }
+
+    .resolved-check-circle {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #10B981;
+      border: 2.5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(6, 95, 70, 0.35);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .hotspot.resolved .resolved-check-circle {
+      display: flex;
+      animation: checkPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes checkPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .normal-badge-overlay {
+      display: none;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(236, 253, 245, 0.96);
+      border: 2px solid #10B981;
+      color: #065F46;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(6, 95, 70, 0.22);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .hotspot.resolved .normal-badge-overlay {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 最左側熱區底部標籤靠左對齊防裁切 */
+    #hs-heat .normal-badge-overlay {
+      left: 6px;
+      transform: none;
+    }
+
+    #hs-heat.resolved .normal-badge-overlay {
+      animation: popInEdge 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 最右側熱區底部標籤靠右對齊防裁切 */
+    #hs-fresh .normal-badge-overlay {
+      left: auto;
+      right: 6px;
+      transform: none;
+    }
+
+    #hs-fresh.resolved .normal-badge-overlay {
+      animation: popInEdge 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes popInEdge {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 懸浮工具提示 */
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 底部購物清單與任務進度列 */
+    .bottom-dock {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .checklist-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .checklist-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0369A1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-right: 4px;
+    }
+
+    .bag-slot {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1.5px dashed #94A3B8;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      transition: all 0.3s;
+    }
+
+    .bag-slot.filled {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.42);
+    }
+
+    /* 通用明亮玻璃感 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      border: 3px solid #FDE68A;
+      padding: 22px 24px;
+      position: relative;
+      animation: modalSlide 0.28s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #F1F5F9;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-principle {
+      background: #FEF3C7;
+      color: #B45309;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-close {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-close:hover {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    /* 局部放大特寫框 */
+    .zoom-preview-box {
+      width: 100%;
+      height: 155px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #E2E8F0;
+      position: relative;
+      margin-bottom: 12px;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.12);
+    }
+
+    .zoom-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1E293B;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: var(--rose-light);
+      border: 1.5px solid var(--rose);
+      color: #991B1B;
+    }
+
+    .feedback-banner.success {
+      display: block;
+      background: var(--emerald-light);
+      border: 1.5px solid var(--emerald);
+      color: #065F46;
+    }
+
+    .feedback-banner.info {
+      display: block;
+      background: var(--blue-light);
+      border: 1.5px solid var(--blue);
+      color: #075985;
+    }
+
+    .subgame-panel {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0369A1;
+      margin-bottom: 8px;
+    }
+
+    .action-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #1E293B;
+      text-align: left;
+      line-height: 1.4;
+      transition: all 0.2s;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: #F1F5F9;
+    }
+
+    .chip-btn.chosen-ok {
+      background: #D1FAE5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* ====== 機制 1：【洗】螢光病菌追蹤切換 + 雙現場務實決策 ====== */
+    .uv-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .uv-toggle-btn {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .uv-toggle-btn.active {
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.65);
+    }
+
+    .germ-trace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .germ-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      transition: all 0.25s;
+    }
+
+    .germ-card.uv-on {
+      background: #1E1B4B;
+      border-color: #A78BFA;
+      color: #E0E7FF;
+    }
+
+    .germ-glow-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6EE7B7;
+      border: 1px solid #34D399;
+    }
+
+    /* ====== 機制 2：【鮮 + 不食不明動植物】雙欄比對 + 拖曳/點擊入空購物籃 + 雞蛋兩階段檢驗台 ====== */
+    .fresh-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .fresh-tab {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .fresh-tab.active {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .fresh-tab.done {
+      background: #D1FAE5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+
+    .egg-stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #E0F2FE;
+      border: 1.5px solid #7DD3FC;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0369A1;
+    }
+
+    .egg-step-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .egg-step-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #64748B;
+      border: 1.5px solid #CBD5E1;
+    }
+
+    .egg-step-badge.active {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #0284C7;
+    }
+
+    .egg-step-badge.done {
+      background: #D1FAE5;
+      color: #065F46;
+      border-color: #10B981;
+    }
+
+    .compare-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .food-option-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .food-option-card:hover {
+      border-color: #0284C7;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.14);
+    }
+
+    .food-option-card.card-selected {
+      border-color: #0284C7;
+      background: #F0F9FF;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.28);
+    }
+
+    .card-stamp-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 185, 129, 0.18);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .card-stamp-badge {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid #10B981;
+      color: #065F46;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 12px;
+      transform: rotate(-6deg);
+      box-shadow: 0 8px 20px rgba(6, 95, 70, 0.28);
+      animation: stampPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes stampPop {
+      0% { opacity: 0; transform: rotate(-6deg) scale(1.4); }
+      100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+    }
+
+    .food-option-card img {
+      width: 148px;
+      height: 148px;
+      object-fit: contain;
+      margin-bottom: 8px;
+      pointer-events: none;
+    }
+
+    .food-option-desc {
+      font-size: 13px;
+      color: #334155;
+      text-align: center;
+      line-height: 1.48;
+    }
+
+    /* 雞蛋互動檢驗台 */
+    .egg-bench-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .egg-station-box {
+      background: #FFFFFF;
+      border: 2px dashed #0284C7;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .egg-station-box.drag-over {
+      background: #E0F2FE;
+      border-style: solid;
+      transform: scale(1.01);
+    }
+
+    .scale-readout {
+      display: block;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 7px 9px;
+      border-radius: 8px;
+      margin-top: 6px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .egg-science-tip {
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: #1E3A8A;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .empty-basket-zone {
+      background: #FFFBEB;
+      border: 2.5px dashed #F59E0B;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .empty-basket-zone.drag-over,
+    .empty-basket-zone.ready-drop {
+      background: #D1FAE5;
+      border-color: #10B981;
+      transform: scale(1.01);
+    }
+
+    .basket-collected-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 38px;
+    }
+
+    .basket-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1.5px solid #10B981;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .basket-pill img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .mushroom-decision-box {
+      background: #FEF2F2;
+      border: 2px solid #FCA5A5;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* ====== 機制 3：【分】生熟食分開：四袋／盒圖片拖曳或點擊分類 ====== */
+    .sep-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      min-height: 86px;
+    }
+
+    .sep-token {
+      width: 86px;
+      background: #FFFBEB;
+      border: 1.5px solid #F59E0B;
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E293B;
+      transition: transform 0.15s;
+    }
+
+    .sep-token.selected {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #0369A1;
+      transform: scale(1.06);
+    }
+
+    .sep-token img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      margin-bottom: 3px;
+      pointer-events: none;
+    }
+
+    .bags-four-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .bag-drop-card {
+      background: #FFFFFF;
+      border: 2.5px dashed #94A3B8;
+      border-radius: 14px;
+      padding: 10px 8px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .bag-drop-card.drag-over {
+      border-color: #0284C7;
+      background: #E0F2FE;
+    }
+
+    .bag-drop-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 3px;
+    }
+
+    .bag-drop-sub {
+      font-size: 11.5px;
+      color: #475569;
+      text-align: center;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .bag-drop-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    /* ====== 機制 4：【熱】拒絕生食誘惑 + 長按加熱熟雞腿中心溫度 ====== */
+    .heat-gauge-wrap {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .heat-track {
+      width: 100%;
+      height: 16px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .heat-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38BDF8, #F59E0B, #EF4444);
+      transition: width 0.08s linear;
+    }
+
+    /* ====== 機制 5：【存】早市時間軸溫度變化模擬 ====== */
+    .timeline-panel {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .temp-cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .temp-stat-box {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .temp-big-num {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+
+    .intro-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      line-height: 1.85;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .handbook-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hb-row {
+      background: #F8FAFC;
+      border-left: 5px solid #F59E0B;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .victory-card-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      display: grid;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .victory-card-list li {
+      background: #FFFFFF;
+      border: 1.5px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-lobby-main {
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.32);
+      transition: all 0.2s;
+    }
+
+    .btn-lobby-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.42);
+    }
+
+    @media (max-width: 860px) {
+      .five-pill-bar { width: 100%; justify-content: center; }
+      .compare-cards, .germ-trace-grid, .egg-bench-grid, .temp-cards-3 { grid-template-columns: 1fr; }
+      .bags-four-grid { grid-template-columns: repeat(2, 1fr); }
+      .game-title { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部明亮狀態列 -->
+  <header class="top-hud">
+    <div class="brand-box">
+      <span class="badge-stage">第七關｜傳統市場</span>
+      <span class="game-title">食安特務：我的日常飲食任務</span>
+    </div>
+
+    <!-- 食安五要自動打勾口訣列 -->
+    <div class="five-pill-bar" aria-label="食安五要進度">
+      <span class="five-label">食安五要：</span>
+      <div class="five-item" id="pill-wash"><span class="chk">○</span> 洗</div>
+      <div class="five-item" id="pill-fresh"><span class="chk">○</span> 鮮</div>
+      <div class="five-item" id="pill-sep"><span class="chk">○</span> 分</div>
+      <div class="five-item" id="pill-heat"><span class="chk">○</span> 熱</div>
+      <div class="five-item" id="pill-store"><span class="chk">○</span> 存</div>
+    </div>
+
+    <div class="hud-actions">
+      <div class="score-pill">🛡️ 食安守護值：<span id="score-val">100</span></div>
+      <button class="btn-hud" id="btn-toggle-guide" onclick="toggleGuide()">💡 疑點提示框</button>
+      <button class="btn-hud" onclick="openModal('modal-handbook')">📘 食安手冊</button>
+      <button class="btn-hud" onclick="resetGame()">🔄 重新開始</button>
+      <button class="btn-hud" onclick="location.href='index.html'">🏠 返回大廳</button>
+    </div>
+  </header>
+
+  <!-- 16:9 場景主舞台 -->
+  <main class="stage-wrapper">
+    <div class="viewport-16-9" id="scene-container">
+      <img class="scene-bg" id="scene-bg-img" alt="台灣傳統市場真實情境背景" />
+
+      <!-- 1. 【熱】最左側海鮮與熟食攤位 -->
+      <div class="hotspot" id="hs-heat" data-task="true"
+           style="left: 0.5%; top: 38%; width: 17.5%; height: 59%;"
+           data-tip="最左側海鮮與熟食攤位"
+           onclick="openChallenge('heat')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 已婉拒生食・熟雞腿中心復熱 ≥ 75°C</div>
+      </div>
+
+      <!-- 2. 【洗】左中生鮮與水果攤位 -->
+      <div class="hotspot" id="hs-wash" data-task="true"
+           style="left: 18.5%; top: 27%; width: 18.5%; height: 29%;"
+           data-tip="左中生鮮與水果攤位"
+           onclick="openChallenge('wash')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 已婉拒污染芭樂・生鮮分袋洗淨煮熟</div>
+      </div>
+
+      <!-- 3. 【存】中後方豆腐與魚貨檯面 -->
+      <div class="hotspot" id="hs-store" data-task="true"
+           style="left: 52.5%; top: 27%; width: 17.5%; height: 29%;"
+           data-tip="中後方豆腐與魚貨檯面"
+           onclick="openChallenge('store')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 已避開失溫食材・改選低溫冷藏攤位</div>
+      </div>
+
+      <!-- 4. 【分】前景購物推車 -->
+      <div class="hotspot" id="hs-sep" data-task="true"
+           style="left: 34%; top: 58%; width: 34%; height: 40%;"
+           data-tip="前景購物推車"
+           onclick="openChallenge('sep')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 已分入保冰袋、熟食袋、蔬果袋與蛋盒</div>
+      </div>
+
+      <!-- 5. 【鮮 + 不食不明動植物】右側生鮮蔬果肉品攤 -->
+      <div class="hotspot" id="hs-fresh" data-task="true"
+           style="left: 70.5%; top: 29%; width: 29%; height: 69%;"
+           data-tip="右側生鮮蔬果肉品攤"
+           onclick="openChallenge('fresh')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 8 項新鮮食材已挑齊並拒收野菇</div>
+      </div>
+
+      <!-- 6. 干擾探索區：市場中央採買走道 -->
+      <div class="hotspot" id="hs-safe-aisle"
+           style="left: 37.5%; top: 25%; width: 14.5%; height: 29%;"
+           data-tip="市場中央採買走道"
+           onclick="inspectSafeZone()">
+        <span class="pulse-dot"></span>
+      </div>
+    </div>
+
+    <!-- 底部購物清單與結帳列 -->
+    <section class="bottom-dock">
+      <div class="checklist-group">
+        <div class="checklist-title">🛒 媽媽的購物清單：</div>
+        <div class="bag-slot" id="slot-chicken">⬜ 熟雞腿一盒</div>
+        <div class="bag-slot" id="slot-sweetpotato">⬜ 地瓜</div>
+        <div class="bag-slot" id="slot-potato">⬜ 馬鈴薯</div>
+        <div class="bag-slot" id="slot-veg">⬜ 青江菜</div>
+        <div class="bag-slot" id="slot-fish">⬜ 魚</div>
+        <div class="bag-slot" id="slot-orange">⬜ 橘子</div>
+        <div class="bag-slot" id="slot-egg">⬜ 蛋</div>
+        <div class="bag-slot" id="slot-pork">⬜ 生豬肉</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="progress-text" style="font-size:13px; font-weight:800; color:#475569;">已排除風險：0 / 5</span>
+        <button class="btn-checkout" onclick="attemptCheckout()">🛍️ 確認採買回家煮晚餐</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="hover-tooltip" id="hover-tip"></div>
+
+  <!-- 1. 開場任務說明視窗（精簡版：情境一句話 + 3 條行動任務短列點） -->
+  <div class="modal-backdrop open" id="modal-intro">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🕵️‍♂️ 食安特務任務簡報｜第七關：傳統市場採買</div>
+      </div>
+      <p style="font-size:15.5px; font-weight:800; color:#0F172A; line-height:1.6; margin:0 0 12px;">
+        替媽媽採買晚餐 8 樣食材，排除市場食安疑點！
+      </p>
+      <div style="background:#FFFBEB; border:2px solid #FCD34D; border-radius:14px; padding:14px;">
+        <strong style="color:#B45309; font-size:15px;">🔎 行動任務：</strong>
+        <ul class="intro-list">
+          <li>點擊攤位與推車，排除 5 大食安疑點</li>
+          <li>比對新鮮度買齊 8 樣食材，拒收野菇</li>
+          <li>依生熟食與溫度分類裝袋後結帳回家</li>
+        </ul>
+      </div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-primary" style="font-size:16px; padding:12px 24px;" onclick="startMission()">🚀 開始市場採買任務</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 動態挑戰視窗 -->
+  <div class="modal-backdrop" id="modal-challenge">
+    <div class="modal-card" id="challenge-body"></div>
+  </div>
+
+  <!-- 3. 食安手冊視窗 -->
+  <div class="modal-backdrop" id="modal-handbook">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📘 台灣食安「五要二不」隨身手冊</div>
+        <button class="btn-close" onclick="closeModal('modal-handbook')">✕</button>
+      </div>
+      <div class="handbook-grid">
+        <div class="hb-row"><strong>要洗手（洗）：</strong>即食水果沾到生魚菌難洗淨，應禮貌婉拒換攤；找零後拿取的生鮮食材應與即食食物分袋，回家以流動清水洗淨並徹底煮熟。</div>
+        <div class="hb-row"><strong>要新鮮（鮮）：</strong>根莖類乾燥無發芽變綠；葉菜翠綠挺立；水果完整無黴斑；魚眼清澈、魚鰓鮮紅、魚腹有彈性；生豬肉具防檢署屠宰衛生合格標章；雞蛋先看蛋殼乾淨完整無裂痕，外觀相同時再挑沈甸甸、搖無水聲、照光氣室小者。</div>
+        <div class="hb-row"><strong>生熟食分開（分）：</strong>生魚與生豬肉放入保冰袋置於底層，熟雞腿單獨一袋、蔬果一袋、雞蛋另外裝盒，避免血水交叉污染。</div>
+        <div class="hb-row"><strong>要澈底加熱（熱）：</strong>避免生食海鮮；復熱與烹調殺菌標準為中心溫度達 70°C 以上（一般烹調建議加熱至 75°C 更安全）。</div>
+        <div class="hb-row"><strong>要注意保存溫度（存）：</strong>危險溫度帶為 7°C～60°C；冷藏保存標準為 7°C 以下冷藏（建議 5°C 以下保鮮效果更佳），魚貨應鋪滿未融化碎冰。</div>
+        <div class="hb-row"><strong>二不原則（不食用不明動植物）：</strong>不購買、不採摘、不食用來源不明或無法確認種類的野生菇類與野果。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 通關結算視窗 -->
+  <div class="modal-backdrop" id="modal-victory">
+    <div class="modal-card" style="text-align:center; border-color:#10B981;">
+      <div style="font-size:52px; margin-bottom:6px;">🏆</div>
+      <div class="modal-title" style="justify-content:center; font-size:24px; color:#065F46;">第七關：傳統市場任務圓滿達成！</div>
+      <div id="victory-summary" style="background:#ECFDF5; border:2px solid #10B981; border-radius:14px; padding:14px; text-align:left; margin:14px 0;"></div>
+      <div class="victory-actions">
+        <button class="btn-checkout" onclick="resetGame()">🔄 再挑戰一次本關</button>
+        <button class="btn-lobby-main" onclick="location.href='index.html'">🏠 返回遊戲大廳（查看菌菌診斷）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_LINKS = {
+      bg: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/bg_stage7.jpeg",
+      fresh_egg: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_fresh_egg.png",
+      bad_egg: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_egg.png",
+      fresh_egg_light: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_fresh_egg_light.png",
+      bad_egg_light: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_egg_light.png",
+      pork_good: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_pork_good.png",
+      pork_bad: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_pork_bad.png",
+      good_sweetpotato: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_good-floor.png",
+      bad_sweetpotato: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_floor.png",
+      good_potato: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_good_potato.png",
+      bad_potato: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_potato.png",
+      good_veg: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_good_veg.png",
+      bad_veg: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_veg.png",
+      good_orange: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_good_orange.png",
+      bad_orange: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_orange.png",
+      fresh_fish: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_fresh_fish.png",
+      bad_fish: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_bad_fish.png",
+      chicken: "https://github.com/yiyun9299-arch/food-safety-assets/blob/main/stage7_chicken.png"
+    };
+
+    function resolveGitHubUrl(url) {
+      return url.trim()
+        .replace("https://github.com/", "https://raw.githubusercontent.com/")
+        .replace("/blob/", "/");
+    }
+
+    const SCENE_IMG = resolveGitHubUrl(RAW_LINKS.bg);
+    document.getElementById("scene-bg-img").src = SCENE_IMG;
+
+    const stageWeaknesses = new Set();
+    const wrongAttempts = new Set();
+    let freshStampTimer = null;
+
+    const gameState = {
+      briefingRead: false,
+      score: 100,
+      guideVisible: false,
+      resolved: {
+        wash: false,
+        fresh: false,
+        sep: false,
+        heat: false,
+        store: false
+      },
+      bag: {
+        chicken: false,
+        sweetpotato: false,
+        potato: false,
+        veg: false,
+        fish: false,
+        orange: false,
+        egg: false,
+        pork: false
+      },
+      washData: { uvMode: false, case1Ok: false, case2Ok: false },
+      freshData: {
+        currentIdx: 0,
+        selectedSide: null,
+        selectedEggChoice: null,
+        stampedSide: null,
+        transitioning: false,
+        mushroomPhase: false,
+        mushroomResolved: false,
+        eggStep: 1,
+        weighedA: false,
+        weighedB: false,
+        shakenA: false,
+        shakenB: false,
+        litA: false,
+        litB: false
+      },
+      sepData: { selectedId: null, assignments: {} },
+      heatData: { rejectedRaw: false, holdPct: 0 },
+      storeData: { sliderHrs: 0, unlocked: false }
+    };
+
+    const hoverTip = document.getElementById('hover-tip');
+    document.querySelectorAll('.hotspot').forEach(hs => {
+      hs.addEventListener('mouseenter', () => {
+        hoverTip.textContent = hs.dataset.tip;
+        hoverTip.style.display = 'block';
+      });
+      hs.addEventListener('mousemove', e => {
+        hoverTip.style.left = Math.min(window.innerWidth - 280, e.clientX + 14) + 'px';
+        hoverTip.style.top = Math.max(10, e.clientY - 36) + 'px';
+      });
+      hs.addEventListener('mouseleave', () => {
+        hoverTip.style.display = 'none';
+      });
+    });
+
+    function startMission() {
+      gameState.briefingRead = true;
+      closeModal('modal-intro');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function toggleGuide() {
+      gameState.guideVisible = !gameState.guideVisible;
+      const btn = document.getElementById('btn-toggle-guide');
+      btn.classList.toggle('active-hint', gameState.guideVisible);
+      document.querySelectorAll('.hotspot[data-task="true"]').forEach(el => {
+        el.classList.toggle('show-guide', gameState.guideVisible);
+      });
+    }
+
+    function deductOnce(attemptKey, points, weaknessText) {
+      if (weaknessText) {
+        stageWeaknesses.add(weaknessText);
+      }
+      if (wrongAttempts.has(attemptKey)) return;
+      wrongAttempts.add(attemptKey);
+      gameState.score = Math.max(0, gameState.score - points);
+      document.getElementById('score-val').textContent = gameState.score;
+    }
+
+    function updateHUD() {
+      const keys = ['wash', 'fresh', 'sep', 'heat', 'store'];
+      let count = 0;
+      keys.forEach(k => {
+        const pill = document.getElementById('pill-' + k);
+        const hs = document.getElementById('hs-' + k);
+        if (gameState.resolved[k]) {
+          count++;
+          pill.classList.add('done');
+          pill.querySelector('.chk').textContent = '✔';
+          hs.classList.add('resolved');
+        } else {
+          pill.classList.remove('done');
+          pill.querySelector('.chk').textContent = '○';
+          hs.classList.remove('resolved');
+        }
+      });
+
+      document.getElementById('progress-text').textContent = `已排除風險：${count} / 5`;
+
+      const labels = {
+        chicken: "熟雞腿一盒",
+        sweetpotato: "地瓜",
+        potato: "馬鈴薯",
+        veg: "青江菜",
+        fish: "魚",
+        orange: "橘子",
+        egg: "蛋",
+        pork: "生豬肉"
+      };
+      Object.keys(labels).forEach(k => {
+        const slot = document.getElementById('slot-' + k);
+        const done = gameState.bag[k];
+        slot.classList.toggle('filled', done);
+        slot.textContent = (done ? '✅ ' : '⬜ ') + labels[k];
+      });
+    }
+
+    function inspectSafeZone() {
+      const body = document.getElementById('challenge-body');
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">👀 現場觀察：市場中央採買走道</div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 320%; background-position: 44% 34%;">
+          <div class="zoom-caption">走道通風明亮，民眾正推著推車選購食材</div>
+        </div>
+        <div class="feedback-banner info">
+          <strong>💡 此區走道環境正常！</strong><br>沒有發現食安違規疑點，請繼續檢查其他攤位與推車。
+        </div>
+      `;
+      openModal('modal-challenge');
+    }
+
+    function openChallenge(type) {
+      if (!gameState.briefingRead) gameState.briefingRead = true;
+      const body = document.getElementById('challenge-body');
+
+      if (type === 'sep' && !gameState.resolved.fresh) {
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">🛍️ 前景購物推車 <span class="tag-principle">食安五要：分</span></div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          <div class="feedback-banner info" style="margin-top:0;">
+            🛒 購物車還是空的喔！先去右側生鮮攤把媽媽清單的 8 樣食材挑齊，再回來分袋隔離。
+          </div>
+          <div style="text-align:right; margin-top:14px;">
+            <button class="btn-primary" onclick="closeModal('modal-challenge')">前往右側生鮮攤採買</button>
+          </div>
+        `;
+        openModal('modal-challenge');
+        return;
+      }
+
+      if (type === 'wash') renderWashGame(body);
+      else if (type === 'fresh') renderFreshGame(body);
+      else if (type === 'sep') renderSepGame(body);
+      else if (type === 'heat') renderHeatGame(body);
+      else if (type === 'store') renderStoreGame(body);
+      openModal('modal-challenge');
+    }
+
+    /* =========================================================================
+       機制 1：【洗】螢光病菌追蹤切換 + 雙現場務實決策
+       ========================================================================= */
+    function renderWashGame(body) {
+      const d = gameState.washData;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🧼 疑點採證：攤商雙手交叉污染 <span class="tag-principle">食安五要：洗</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 360%; background-position: 24% 46%;">
+          <div class="zoom-caption">攤商剛處理完生魚未洗手就抓芭樂，且收錢找零後直接拿食材</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="uv-bar">
+            <div style="font-size:13.5px; line-height:1.4;">
+              <strong>🔬 特務病菌顯影儀：</strong>切換「螢光顯菌模式」觀察雙手病菌轉移！
+            </div>
+            <button class="uv-toggle-btn ${d.uvMode ? 'active' : ''}" onclick="toggleWashUV()">
+              ${d.uvMode ? '🟣 螢光顯菌中（點此切回肉眼）' : '🔦 開啟螢光顯菌模式'}
+            </button>
+          </div>
+
+          <div class="germ-trace-grid">
+            <div class="germ-card ${d.uvMode ? 'uv-on' : ''}">
+              <div style="font-weight:900; font-size:14.5px; margin-bottom:6px;">🐟 狀況 A：摸完生魚直接抓芭樂</div>
+              <div style="font-size:13px; line-height:1.5; margin-bottom:8px;">
+                老闆剛徒手翻動生魚，沒洗手就直接抓起一顆即食芭樂遞給你。
+                ${d.uvMode ? '<br><span class="germ-glow-tag">🦠 螢光顯影：生魚手印已沾在芭樂果皮上！</span>' : ''}
+              </div>
+              <div class="action-chips">
+                <button class="chip-btn" style="width:100%;" onclick="solveWashCase(1, false)">直接收下這顆芭樂，帶回家後再用清水沖洗</button>
+                <button class="chip-btn ${d.case1Ok ? 'chosen-ok' : ''}" style="width:100%;" onclick="solveWashCase(1, true)">禮貌婉拒這顆芭樂，改去其他乾淨攤位購買</button>
+              </div>
+            </div>
+
+            <div class="germ-card ${d.uvMode ? 'uv-on' : ''}">
+              <div style="font-weight:900; font-size:14.5px; margin-bottom:6px;">💵 狀況 B：收錢找零後徒手拿生鮮食材</div>
+              <div style="font-size:13px; line-height:1.5; margin-bottom:8px;">
+                老闆剛接過鈔票與硬幣，未洗手就直接徒手抓取你要買的生鮮食材。
+                ${d.uvMode ? '<br><span class="germ-glow-tag">🦠 螢光顯影：紙鈔硬幣上的病菌已沾附食材！</span>' : ''}
+              </div>
+              <div class="action-chips">
+                <button class="chip-btn" style="width:100%;" onclick="solveWashCase(2, false)">買下食材後跟熟食放同袋，回家直接下鍋煮</button>
+                <button class="chip-btn ${d.case2Ok ? 'chosen-ok' : ''}" style="width:100%;" onclick="solveWashCase(2, true)">買下後與熟食分袋裝，回家徹底洗淨再煮熟</button>
+              </div>
+            </div>
+          </div>
+          <div id="wash-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.wash) {
+        const fb = document.getElementById('wash-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>🎉 「洗」原則過關！</strong><br>• 即食水果遇污染應婉拒換攤。<br>• 生鮮食材分袋回家洗淨煮熟。';
+      }
+    }
+
+    function toggleWashUV() {
+      gameState.washData.uvMode = !gameState.washData.uvMode;
+      renderWashGame(document.getElementById('challenge-body'));
+    }
+
+    function solveWashCase(caseNum, isRight) {
+      if (!isRight) {
+        if (caseNum === 1) {
+          deductOnce('wash-1', 10, '洗（摸生魚手抓即食芭樂未婉拒）');
+        } else {
+          deductOnce('wash-2', 10, '洗（找零後接觸生鮮未分袋洗淨）');
+        }
+        const fb = document.getElementById('wash-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = caseNum === 1
+          ? '<strong>❌ 不可收下沾生魚汁的芭樂！</strong><br>生魚病菌沾上即食水果難洗淨，禮貌婉拒改買別攤。'
+          : '<strong>❌ 混裝未洗易造成交叉污染！</strong><br>錢幣病菌會沾附食材，應與熟食分袋且回家洗淨煮熟。';
+        return;
+      }
+
+      if (caseNum === 1) gameState.washData.case1Ok = true;
+      if (caseNum === 2) gameState.washData.case2Ok = true;
+
+      const bothDone = gameState.washData.case1Ok && gameState.washData.case2Ok;
+      if (bothDone) {
+        gameState.resolved.wash = true;
+        updateHUD();
+      }
+      renderWashGame(document.getElementById('challenge-body'));
+      const nextFb = document.getElementById('wash-fb');
+      if (bothDone) {
+        nextFb.className = 'feedback-banner success';
+        nextFb.innerHTML = '<strong>🎉 「洗」原則過關！</strong><br>• 即食水果遇污染應婉拒換攤。<br>• 生鮮食材分袋回家洗淨煮熟。';
+      } else {
+        nextFb.className = 'feedback-banner success';
+        nextFb.innerHTML = caseNum === 1
+          ? '<strong>✅ 已避開即食水果交叉污染！</strong><br>禮貌婉拒改買別攤很聰明，請繼續完成右側狀況 B。'
+          : '<strong>✅ 生鮮食材分袋隔離正確！</strong><br>與熟食分袋並回家洗淨煮熟即可，請繼續完成左側狀況 A。';
+      }
+    }
+
+    /* =========================================================================
+       機制 2：【鮮 + 不食用不明動植物】8 樣清單雙欄比對 + 雞蛋兩階段（先外觀、再外觀相同檢驗）+ 第 9 題野菇
+       ========================================================================= */
+    const FRESH_ITEMS = [
+      {
+        id: "sweetpotato", name: "地瓜", cat: "全榖雜糧類",
+        goodImg: RAW_LINKS.good_sweetpotato, badImg: RAW_LINKS.bad_sweetpotato,
+        goodSide: "left",
+        leftText: "外皮紅潤完整、質地乾燥堅實，無軟爛或斑點",
+        rightText: "表皮皺縮凹陷，局部出現白綠色黴斑與黑褐斑",
+        goodMsg: "<strong>✅ 已放入新鮮地瓜！</strong><br>挑選外皮完整、質地乾燥堅實且無發霉的地瓜。",
+        badMsg: "<strong>❌ 這顆地瓜已發霉腐爛！</strong><br>黴菌毒素已滲入內部，切掉發霉處仍不可食用。",
+        weakness: "鮮（誤選發霉腐爛地瓜）"
+      },
+      {
+        id: "potato", name: "馬鈴薯", cat: "全榖雜糧類",
+        goodImg: RAW_LINKS.good_potato, badImg: RAW_LINKS.bad_potato,
+        goodSide: "right",
+        leftText: "芽眼長出嫩芽，且表皮轉為明顯的青綠色澤",
+        rightText: "外皮淡黃乾燥完整，芽眼淺平無發芽或變綠",
+        goodMsg: "<strong>✅ 已放入新鮮馬鈴薯！</strong><br>挑選外皮乾燥完整、無發芽或變綠的馬鈴薯。",
+        badMsg: "<strong>❌ 發芽變綠馬鈴薯有毒！</strong><br>內含龍葵鹼加熱也無法破壞，不可購買食用。",
+        weakness: "鮮（誤選發芽變綠馬鈴薯）"
+      },
+      {
+        id: "veg", name: "青江菜", cat: "蔬菜類",
+        goodImg: RAW_LINKS.good_veg, badImg: RAW_LINKS.bad_veg,
+        goodSide: "left",
+        leftText: "葉片翠綠挺立有彈性，菜梗飽滿潔白無水傷",
+        rightText: "葉緣枯黃萎凋，葉面出現水傷黑斑與黏滑感",
+        goodMsg: "<strong>✅ 已放入新鮮青江菜！</strong><br>挑選葉片翠綠挺立有彈性、無枯黃水傷的葉菜。",
+        badMsg: "<strong>❌ 這把青江菜已腐爛變質！</strong><br>葉片枯黃黏滑代表細菌滋生，應選翠綠挺立的。",
+        weakness: "鮮（誤選枯黃黏滑青江菜）"
+      },
+      {
+        id: "orange", name: "橘子", cat: "水果類",
+        goodImg: RAW_LINKS.good_orange, badImg: RAW_LINKS.bad_orange,
+        goodSide: "right",
+        leftText: "果皮局部軟爛凹陷，表面長出青綠色粉狀斑",
+        rightText: "果皮橙黃色澤自然完整，果實飽滿帶有香氣",
+        goodMsg: "<strong>✅ 已放入新鮮橘子！</strong><br>挑選果皮橙黃完整、飽滿無軟爛發霉的水果。",
+        badMsg: "<strong>❌ 這顆橘子已發霉軟爛！</strong><br>黴菌菌絲已深入果肉，應選果皮完整飽滿的。",
+        weakness: "鮮（誤選發霉軟爛橘子）"
+      },
+      {
+        id: "fish", name: "魚", cat: "豆魚蛋肉類",
+        goodImg: RAW_LINKS.fresh_fish, badImg: RAW_LINKS.bad_fish,
+        goodSide: "right",
+        leftText: "魚眼混濁泛白、魚鰓暗褐灰色，魚腹軟塌有黏液",
+        rightText: "魚眼清澈明亮、魚鰓色澤鮮紅，魚腹緊實有彈性",
+        goodMsg: "<strong>✅ 已放入新鮮魚貨！</strong><br>挑選魚眼清澈、魚鰓鮮紅且魚腹緊實有彈性的魚。",
+        badMsg: "<strong>❌ 這條魚已不新鮮變質！</strong><br>魚眼混濁魚鰓暗褐代表腐敗，應選眼清鰓紅的魚。",
+        weakness: "鮮（誤選眼濁鰓暗變質魚）"
+      },
+      {
+        id: "pork", name: "生豬肉", cat: "豆魚蛋肉類",
+        goodImg: RAW_LINKS.pork_good, badImg: RAW_LINKS.pork_bad,
+        goodSide: "left",
+        leftText: "肉色自然粉紅無滲液，豬皮印有防檢署屠宰衛生合格標章",
+        rightText: "肉色暗灰泛綠偏黏滑，盤底滲出血水且無任何標章",
+        goodMsg: "<strong>✅ 已放入合格生豬肉！</strong><br>挑選肉色粉紅無滲液，且具防檢署合格標章的豬肉。",
+        badMsg: "<strong>❌ 這塊生豬肉鮮度有疑慮！</strong><br>肉色暗灰滲血水且無標章，應選粉紅有合格標章者。",
+        weakness: "鮮（誤選暗灰滲水無標章豬肉）"
+      },
+      {
+        id: "chicken", name: "熟雞腿一盒", cat: "豆魚蛋肉類（熟食）",
+        goodImg: RAW_LINKS.chicken,
+        isChicken: true,
+        goodMsg: "<strong>✅ 已放入安全熟雞腿！</strong><br>挑選完整加蓋密封，且使用熟食專用刀具分切的熟食。",
+        badMsg: "<strong>❌ 這盒熟雞腿有污染風險！</strong><br>盒蓋未密合且生熟共用刀具，應選密封專用刀具分切。",
+        weakness: "鮮（誤選未密封混切熟雞腿）"
+      },
+      {
+        id: "egg", name: "蛋", cat: "豆魚蛋肉類",
+        isEgg: true,
+        goodMsg: "<strong>✅ 已放入新鮮雞蛋！</strong><br>蛋殼完整乾淨，且掂起來沈甸甸、搖晃無聲、氣室小。",
+        badMsg: "<strong>❌ 這顆雞蛋已放久不新鮮！</strong><br>重量變輕、搖有水聲且氣室大，應選沈重無聲小氣室。",
+        weakness: "鮮（誤選輕飄有水聲不新鮮蛋）"
+      }
+    ];
+
+    function hasInspectedEgg() {
+      const d = gameState.freshData;
+      return d.weighedA || d.weighedB || d.shakenA || d.shakenB || d.litA || d.litB;
+    }
+
+    function renderFreshGame(body) {
+      const d = gameState.freshData;
+      const allEightDone = FRESH_ITEMS.every(it => gameState.bag[it.id]);
+
+      const tabsHtml = FRESH_ITEMS.map((it, idx) => {
+        const isDone = gameState.bag[it.id];
+        const isCur = !d.mushroomPhase && idx === d.currentIdx;
+        return `<button class="fresh-tab ${isCur ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="switchFreshItem(${idx})">${isDone ? '✅' : '⬜'} ${it.name}</button>`;
+      }).join('') + (allEightDone ? `<button class="fresh-tab ${d.mushroomPhase ? 'active' : ''} ${d.mushroomResolved ? 'done' : ''}" onclick="switchToMushroomStep()">${d.mushroomResolved ? '✅' : '🍄'} 第 9 題：野菇決策</button>` : '');
+
+      const collectedPills = FRESH_ITEMS.filter(it => gameState.bag[it.id]).map(it => {
+        const thumb = it.isEgg ? RAW_LINKS.fresh_egg : it.goodImg;
+        return `<div class="basket-pill"><img src="${resolveGitHubUrl(thumb)}" /><span>${it.name}</span></div>`;
+      }).join('');
+
+      if (d.mushroomPhase) {
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">🥬 疑點採證：比對挑選新鮮食材 <span class="tag-principle">食安五要：鮮 ＆ 二不</span></div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          <div class="subgame-panel">
+            <div class="fresh-tabs">${tabsHtml}</div>
+            <div class="mushroom-decision-box">
+              <div style="font-size:16.5px; font-weight:900; color:#991B1B; margin-bottom:10px;">
+                🍄 第 9 題決策：攤商熱情附贈一袋「山區現採野菇」，要收下加菜嗎？
+              </div>
+              <div class="action-chips">
+                <button class="chip-btn" onclick="decideWildMushroom(true)">收下野菇回家煮湯</button>
+                <button class="chip-btn ${d.mushroomResolved ? 'chosen-ok' : ''}" onclick="decideWildMushroom(false)">禮貌婉拒不明野菇</button>
+              </div>
+            </div>
+            <div class="empty-basket-zone">
+              <div style="font-size:14px; font-weight:900; color:#065F46;">🛒 媽媽的購物籃（已收齊 8 樣新鮮食材）</div>
+              <div class="basket-collected-row">${collectedPills}</div>
+            </div>
+            <div id="fresh-fb" class="feedback-banner"></div>
+          </div>
+        `;
+        if (d.mushroomResolved) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner success';
+          fb.innerHTML = '<strong>🎉 「鮮」與「二不」完成！</strong><br>拒收不明野菇，8 樣新鮮食材已全數安全備齊。';
+        }
+        return;
+      }
+
+      const item = FRESH_ITEMS[d.currentIdx];
+      let compareHtml = '';
+
+      if (item.isEgg) {
+        if (d.eggStep === 1) {
+          // 步驟一：先從蛋殼外觀判斷（有裂痕髒污 vs 完整乾淨）
+          const goodStamped = d.stampedSide === 'good';
+          compareHtml = `
+            <div class="egg-stage-header">
+              <span>🥚 <strong>第一步（外觀判斷）：</strong>請先觀察蛋殼外觀，挑出乾淨無裂痕的雞蛋！</span>
+              <div class="egg-step-pills">
+                <span class="egg-step-badge active">1. 外觀篩選</span>
+                <span class="egg-step-badge">2. 外觀相同進階檢驗</span>
+              </div>
+            </div>
+            <div class="compare-cards">
+              <div class="food-option-card ${d.selectedSide === 'bad' ? 'card-selected' : ''}"
+                   draggable="true"
+                   ondragstart="onDragFreshStart(event, 'bad')"
+                   onclick="onClickFoodCard('bad')">
+                <img src="${resolveGitHubUrl(RAW_LINKS.bad_egg)}" alt="雞蛋 A" />
+                <div class="food-option-desc">
+                  <strong>雞蛋 A（豆魚蛋肉類）</strong><br>
+                  蛋殼表面有細微裂痕，且沾有髒污與斑點
+                </div>
+              </div>
+              <div class="food-option-card ${d.selectedSide === 'good' ? 'card-selected' : ''}"
+                   draggable="true"
+                   ondragstart="onDragFreshStart(event, 'good')"
+                   onclick="onClickFoodCard('good')">
+                ${goodStamped ? '<div class="card-stamp-overlay"><div class="card-stamp-badge">✅ 外觀過關！進入下一步</div></div>' : ''}
+                <img src="${resolveGitHubUrl(RAW_LINKS.fresh_egg)}" alt="雞蛋 B" />
+                <div class="food-option-desc">
+                  <strong>雞蛋 B（豆魚蛋肉類）</strong><br>
+                  蛋殼完整光滑、乾淨無裂痕或污漬
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // 步驟二：兩顆蛋外觀都乾淨完整、一模一樣，需靠檢驗工具判斷新鮮度
+          const imgA = d.litA ? RAW_LINKS.fresh_egg_light : RAW_LINKS.fresh_egg;
+          const imgB = d.litB ? RAW_LINKS.bad_egg_light : RAW_LINKS.fresh_egg;
+          const stampedA = d.stampedSide === 'good';
+          compareHtml = `
+            <div class="egg-stage-header">
+              <span>🥚 <strong>第二步（外觀相同進階檢驗）：</strong>這兩顆蛋外觀都乾淨完整、一模一樣！請先用工具檢驗新鮮度再放入購物籃：</span>
+              <div class="egg-step-pills">
+                <span class="egg-step-badge done">✔ 1. 外觀篩選</span>
+                <span class="egg-step-badge active">2. 外觀相同進階檢驗</span>
+              </div>
+            </div>
+            <div class="compare-cards">
+              <div class="food-option-card ${d.selectedEggChoice === 'A' ? 'card-selected' : ''}"
+                   draggable="true"
+                   ondragstart="onDragFreshStart(event, 'good', 'A')"
+                   onclick="onClickEggCard('A')">
+                ${stampedA ? '<div class="card-stamp-overlay"><div class="card-stamp-badge">✅ 已放入購物籃</div></div>' : ''}
+                <img src="${resolveGitHubUrl(imgA)}" alt="雞蛋 A" />
+                <div class="food-option-desc">
+                  <strong>雞蛋 A</strong><br>
+                  蛋殼完整乾淨，肉眼看不出差異
+                  ${d.weighedA ? '<br><span style="color:#0369A1; font-weight:800;">🤲 掂重量：沈甸甸、紮實有份量（約 62g）</span>' : ''}
+                  ${d.shakenA ? '<br><span style="color:#0369A1; font-weight:800;">👂 搖聲音：搖晃時沒有聲音</span>' : ''}
+                  ${d.litA ? '<br><span style="color:#0369A1; font-weight:800;">🔦 照蛋光：氣室小、呈微紅半透明</span>' : ''}
+                </div>
+              </div>
+              <div class="food-option-card ${d.selectedEggChoice === 'B' ? 'card-selected' : ''}"
+                   draggable="true"
+                   ondragstart="onDragFreshStart(event, 'bad', 'B')"
+                   onclick="onClickEggCard('B')">
+                <img src="${resolveGitHubUrl(imgB)}" alt="雞蛋 B" />
+                <div class="food-option-desc">
+                  <strong>雞蛋 B</strong><br>
+                  蛋殼完整乾淨，肉眼看不出差異
+                  ${d.weighedB ? '<br><span style="color:#0369A1; font-weight:800;">🤲 掂重量：輕飄飄、感覺有點空（約 46g）</span>' : ''}
+                  ${d.shakenB ? '<br><span style="color:#0369A1; font-weight:800;">👂 搖聲音：搖晃時有水聲／晃動感</span>' : ''}
+                  ${d.litB ? '<br><span style="color:#0369A1; font-weight:800;">🔦 照蛋光：氣室大、內部有暗色陰影</span>' : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="egg-bench-grid">
+              <!-- 1. 雙手掂重量測試 -->
+              <div class="egg-station-box"
+                   ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                   ondragleave="this.classList.remove('drag-over');"
+                   ondrop="onDropEggTool(event, 'weigh')"
+                   onclick="onClickEggTool('weigh')">
+                <div style="font-size:13px; font-weight:900; color:#0C4A6E;">🤲 雙手掂重量（點擊或拖曳雞蛋至此）</div>
+                <div class="scale-readout">
+                  ${(d.weighedA || d.weighedB)
+                    ? `${d.weighedA ? '• 雞蛋 A：沈甸甸、紮實有份量（約 62g）<br>' : ''}${d.weighedB ? '• 雞蛋 B：輕飄飄、感覺有點空（約 46g）' : ''}`
+                    : '尚未檢驗：點擊或拖曳雞蛋感受重量'}
+                </div>
+                <div style="margin-top:6px;">
+                  <button class="chip-btn" style="padding:5px 10px; font-size:12px; width:100%; text-align:center;" onclick="event.stopPropagation(); inspectBothEggs('weigh')">雙手輪流掂重量</button>
+                </div>
+              </div>
+
+              <!-- 2. 輕搖聽聲音測試 -->
+              <div class="egg-station-box"
+                   ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                   ondragleave="this.classList.remove('drag-over');"
+                   ondrop="onDropEggTool(event, 'shake')"
+                   onclick="onClickEggTool('shake')">
+                <div style="font-size:13px; font-weight:900; color:#0C4A6E;">👂 輕搖聽聲音（點擊或拖曳雞蛋至此）</div>
+                <div class="scale-readout">
+                  ${(d.shakenA || d.shakenB)
+                    ? `${d.shakenA ? '• 雞蛋 A：搖晃時沒有聲音<br>' : ''}${d.shakenB ? '• 雞蛋 B：搖晃時有水聲／晃動感' : ''}`
+                    : '尚未檢驗：點擊或拖曳雞蛋聽聲音'}
+                </div>
+                <div style="margin-top:6px;">
+                  <button class="chip-btn" style="padding:5px 10px; font-size:12px; width:100%; text-align:center;" onclick="event.stopPropagation(); inspectBothEggs('shake')">耳邊輕搖聽聲音</button>
+                </div>
+              </div>
+
+              <!-- 3. 手機手電筒照蛋區 -->
+              <div class="egg-station-box"
+                   ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                   ondragleave="this.classList.remove('drag-over');"
+                   ondrop="onDropEggTool(event, 'light')"
+                   onclick="onClickEggTool('light')">
+                <div style="font-size:13px; font-weight:900; color:#0C4A6E;">🔦 手電筒照蛋（點擊或拖曳雞蛋至此）</div>
+                <div class="scale-readout">
+                  ${(d.litA || d.litB)
+                    ? `${d.litA ? '• 雞蛋 A：氣室小、微紅半透明<br>' : ''}${d.litB ? '• 雞蛋 B：氣室大、內部有暗影' : ''}`
+                    : '尚未檢驗：點擊或拖曳雞蛋照光透視'}
+                </div>
+                <div style="margin-top:6px;">
+                  <button class="chip-btn" style="padding:5px 10px; font-size:12px; width:100%; text-align:center;" onclick="event.stopPropagation(); inspectBothEggs('light')">開啟手電筒照蛋</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="egg-science-tip">
+              💡 <strong>科學小知識：</strong>蛋殼表面有微小氣孔，雞蛋放久水分蒸發會使<strong>氣室變大、重量變輕</strong>；蛋白變稀則晃動時會有<strong>水聲或晃動感</strong>。
+            </div>
+          `;
+        }
+      } else if (item.isChicken) {
+        const rightStamped = d.stampedSide === 'good';
+        compareHtml = `
+          <div class="compare-cards">
+            <div class="food-option-card ${d.selectedSide === 'bad' ? 'card-selected' : ''}"
+                 draggable="true"
+                 ondragstart="onDragFreshStart(event, 'bad')"
+                 onclick="onClickFoodCard('bad')">
+              <img src="${resolveGitHubUrl(RAW_LINKS.chicken)}" style="filter: grayscale(0.45) brightness(0.8) sepia(0.28);" alt="A攤熟雞腿" />
+              <div class="food-option-desc">
+                <strong>A 攤熟雞腿盒</strong><br>
+                盒蓋未蓋緊水氣混濁，且與生雞肉共用刀具剁切
+              </div>
+            </div>
+            <div class="food-option-card ${d.selectedSide === 'good' ? 'card-selected' : ''}"
+                 draggable="true"
+                 ondragstart="onDragFreshStart(event, 'good')"
+                 onclick="onClickFoodCard('good')">
+              ${rightStamped ? '<div class="card-stamp-overlay"><div class="card-stamp-badge">✅ 已放入購物籃</div></div>' : ''}
+              <img src="${resolveGitHubUrl(RAW_LINKS.chicken)}" alt="B攤熟雞腿" />
+              <div class="food-option-desc">
+                <strong>B 攤熟雞腿盒</strong><br>
+                透明盒完整加蓋密封，使用熟食專用刀具分切
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const firstType = item.goodSide === "left" ? "good" : "bad";
+        const secondType = item.goodSide === "right" ? "good" : "bad";
+        const firstImg = item.goodSide === "left" ? item.goodImg : item.badImg;
+        const secondImg = item.goodSide === "right" ? item.goodImg : item.badImg;
+        const firstStamped = d.stampedSide === firstType && firstType === 'good';
+        const secondStamped = d.stampedSide === secondType && secondType === 'good';
+
+        compareHtml = `
+          <div class="compare-cards">
+            <div class="food-option-card ${d.selectedSide === firstType ? 'card-selected' : ''}"
+                 draggable="true"
+                 ondragstart="onDragFreshStart(event, '${firstType}')"
+                 onclick="onClickFoodCard('${firstType}')">
+              ${firstStamped ? '<div class="card-stamp-overlay"><div class="card-stamp-badge">✅ 已放入購物籃</div></div>' : ''}
+              <img src="${resolveGitHubUrl(firstImg)}" alt="${item.name}" />
+              <div class="food-option-desc"><strong>${item.name}（${item.cat}）</strong><br>${item.leftText}</div>
+            </div>
+            <div class="food-option-card ${d.selectedSide === secondType ? 'card-selected' : ''}"
+                 draggable="true"
+                 ondragstart="onDragFreshStart(event, '${secondType}')"
+                 onclick="onClickFoodCard('${secondType}')">
+              ${secondStamped ? '<div class="card-stamp-overlay"><div class="card-stamp-badge">✅ 已放入購物籃</div></div>' : ''}
+              <img src="${resolveGitHubUrl(secondImg)}" alt="${item.name}" />
+              <div class="food-option-desc"><strong>${item.name}（${item.cat}）</strong><br>${item.rightText}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const hasSelection = Boolean(d.selectedSide || d.selectedEggChoice);
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🥬 疑點採證：比對挑選新鮮食材 <span class="tag-principle">食安五要：鮮 ＆ 二不</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="subgame-panel">
+          <div class="fresh-tabs">${tabsHtml}</div>
+          ${compareHtml}
+          <div class="empty-basket-zone ${hasSelection ? 'ready-drop' : ''}" id="empty-basket-zone"
+               ondragover="event.preventDefault(); this.classList.add('drag-over');"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="onDropFreshBasket(event)"
+               onclick="onClickFreshBasket()">
+            <div style="font-size:14px; font-weight:900; color:#B45309;">
+              🛒 媽媽的購物籃（點擊選取物件 ➔ 點擊此籃放入，或直接拖曳放入）
+            </div>
+            <div class="basket-collected-row">
+              ${collectedPills || '<span style="font-size:12.5px; color:#92400E;">目前購物籃還是空的，請依序挑出新鮮食材放入！</span>'}
+            </div>
+          </div>
+          <div id="fresh-fb" class="feedback-banner"></div>
+        </div>
+      `;
+    }
+
+    function switchFreshItem(idx) {
+      if (gameState.freshData.transitioning) return;
+      gameState.freshData.mushroomPhase = false;
+      gameState.freshData.currentIdx = idx;
+      gameState.freshData.selectedSide = null;
+      gameState.freshData.selectedEggChoice = null;
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    function switchToMushroomStep() {
+      if (gameState.freshData.transitioning) return;
+      gameState.freshData.mushroomPhase = true;
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    let currentDragFreshType = null;
+    let currentDragEggChoice = null;
+
+    function onDragFreshStart(e, type, eggChoice) {
+      currentDragFreshType = type;
+      currentDragEggChoice = eggChoice || null;
+    }
+
+    function onClickFoodCard(type) {
+      if (gameState.freshData.transitioning) return;
+      if (gameState.freshData.selectedSide === type) {
+        pickFreshChoice(type);
+        return;
+      }
+      gameState.freshData.selectedSide = type;
+      renderFreshGame(document.getElementById('challenge-body'));
+      const fb = document.getElementById('fresh-fb');
+      fb.className = 'feedback-banner info';
+      fb.innerHTML = '<strong>👆 已選取食材卡片！</strong><br>請點擊下方「媽媽的購物籃」放入（或再點一次卡片）。';
+    }
+
+    function onClickEggCard(choice) {
+      if (gameState.freshData.transitioning) return;
+      if (gameState.freshData.selectedEggChoice === choice) {
+        pickFreshChoice(choice === 'A' ? 'good' : 'bad');
+        return;
+      }
+      gameState.freshData.selectedEggChoice = choice;
+      renderFreshGame(document.getElementById('challenge-body'));
+      const fb = document.getElementById('fresh-fb');
+      fb.className = 'feedback-banner info';
+      fb.innerHTML = `<strong>🥚 已選取雞蛋 ${choice}！</strong><br>可點擊中間檢驗工具查看現象，或點擊下方購物籃放入。`;
+    }
+
+    function applyEggTool(tool, choice) {
+      const d = gameState.freshData;
+      if (tool === 'weigh') {
+        if (choice === 'A') d.weighedA = true;
+        if (choice === 'B') d.weighedB = true;
+      } else if (tool === 'shake') {
+        if (choice === 'A') d.shakenA = true;
+        if (choice === 'B') d.shakenB = true;
+      } else if (tool === 'light') {
+        if (choice === 'A') d.litA = true;
+        if (choice === 'B') d.litB = true;
+      }
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    function onDropEggTool(e, tool) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (currentDragEggChoice) {
+        applyEggTool(tool, currentDragEggChoice);
+      }
+    }
+
+    function onClickEggTool(tool) {
+      const choice = gameState.freshData.selectedEggChoice;
+      if (choice) {
+        applyEggTool(tool, choice);
+      } else {
+        inspectBothEggs(tool);
+      }
+    }
+
+    function inspectBothEggs(tool) {
+      const d = gameState.freshData;
+      if (tool === 'weigh') {
+        d.weighedA = true;
+        d.weighedB = true;
+      } else if (tool === 'shake') {
+        d.shakenA = true;
+        d.shakenB = true;
+      } else if (tool === 'light') {
+        d.litA = true;
+        d.litB = true;
+      }
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    function onDropFreshBasket(e) {
+      e.preventDefault();
+      document.getElementById('empty-basket-zone').classList.remove('drag-over');
+      if (currentDragFreshType) {
+        pickFreshChoice(currentDragFreshType);
+        currentDragFreshType = null;
+        currentDragEggChoice = null;
+      }
+    }
+
+    function onClickFreshBasket() {
+      const d = gameState.freshData;
+      if (d.transitioning) return;
+      const item = FRESH_ITEMS[d.currentIdx];
+      if (item.isEgg && d.eggStep === 2) {
+        if (!d.selectedEggChoice) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner info';
+          fb.innerHTML = '<strong>👆 請先點選雞蛋 A 或雞蛋 B！</strong><br>先點擊上方雞蛋卡片選取，再點擊購物籃放入。';
+          return;
+        }
+        pickFreshChoice(d.selectedEggChoice === 'A' ? 'good' : 'bad');
+      } else {
+        if (!d.selectedSide) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner info';
+          fb.innerHTML = '<strong>👆 請先點選上方食材卡片！</strong><br>點擊卡片選取後，再點擊此購物籃即可放入。';
+          return;
+        }
+        pickFreshChoice(d.selectedSide);
+      }
+    }
+
+    function pickFreshChoice(type) {
+      const d = gameState.freshData;
+      if (d.transitioning) return;
+      const item = FRESH_ITEMS[d.currentIdx];
+
+      // 雞蛋第一步：外觀判斷（裂痕髒污 vs 完整乾淨）
+      if (item.isEgg && d.eggStep === 1) {
+        if (type === 'bad') {
+          deductOnce('fresh-bad-egg-visual', 10, '鮮（誤選蛋殼有裂痕與污漬的雞蛋）');
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner error';
+          fb.innerHTML = '<strong>❌ 這顆雞蛋外殼有裂痕與髒污！</strong><br>裂痕與污漬容易讓沙門氏菌侵入蛋液，應先挑選蛋殼完整乾淨的雞蛋。';
+          return;
+        }
+
+        d.selectedSide = null;
+        d.stampedSide = 'good';
+        d.transitioning = true;
+        renderFreshGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>✅ 外觀判斷正確！</strong><br>蛋殼完整乾淨是第一步；接下來看看如果兩顆蛋外觀都一模一樣該怎麼挑！';
+
+        if (freshStampTimer) clearTimeout(freshStampTimer);
+        freshStampTimer = setTimeout(() => {
+          d.transitioning = false;
+          d.stampedSide = null;
+          d.eggStep = 2;
+          renderFreshGame(document.getElementById('challenge-body'));
+        }, 1200);
+        return;
+      }
+
+      // 雞蛋第二步：外觀相同時必須至少使用 1 項檢驗工具揭露物理差異後，才允許放入購物籃
+      if (item.isEgg && d.eggStep === 2 && !hasInspectedEgg()) {
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>⚠️ 請先使用雞蛋檢驗工具！</strong><br>兩顆蛋外觀一模一樣，請先掂重量、搖聲音或照光辨別新鮮度。';
+        return;
+      }
+
+      if (type === 'bad') {
+        deductOnce('fresh-bad-' + item.id, 10, item.weakness);
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = item.badMsg;
+        return;
+      }
+
+      // 答對：保留原食材卡片 1.2 秒並蓋上「✅ 已放入購物籃」印章，同時顯示挑選重點
+      gameState.bag[item.id] = true;
+      d.selectedSide = null;
+      d.selectedEggChoice = null;
+      d.stampedSide = 'good';
+      d.transitioning = true;
+      updateHUD();
+
+      renderFreshGame(document.getElementById('challenge-body'));
+      const fb = document.getElementById('fresh-fb');
+      fb.className = 'feedback-banner success';
+      fb.innerHTML = item.goodMsg;
+
+      if (freshStampTimer) clearTimeout(freshStampTimer);
+      freshStampTimer = setTimeout(() => {
+        d.transitioning = false;
+        d.stampedSide = null;
+        const nextIdx = FRESH_ITEMS.findIndex(it => !gameState.bag[it.id]);
+        if (nextIdx !== -1) {
+          d.currentIdx = nextIdx;
+          renderFreshGame(document.getElementById('challenge-body'));
+        } else {
+          d.mushroomPhase = true;
+          renderFreshGame(document.getElementById('challenge-body'));
+        }
+      }, 1200);
+    }
+
+    function decideWildMushroom(takeIt) {
+      const fb = document.getElementById('fresh-fb');
+      if (takeIt) {
+        deductOnce('fresh-mushroom', 10, '二不（收下來源不明野生菇）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>❌ 不可收下不明野菇！</strong><br>野菇外觀難辨是否有毒，落實不採不食不明動植物。';
+        return;
+      }
+
+      gameState.freshData.mushroomResolved = true;
+      gameState.resolved.fresh = true;
+      updateHUD();
+      renderFreshGame(document.getElementById('challenge-body'));
+      const nextFb = document.getElementById('fresh-fb');
+      nextFb.className = 'feedback-banner success';
+      nextFb.innerHTML = '<strong>🎉 「鮮」與「二不」完成！</strong><br>拒收不明野菇，8 樣新鮮食材已全數安全備齊。';
+    }
+
+    /* =========================================================================
+       機制 3：【分】生熟食分開：四袋／盒圖片點擊或拖曳分類（不洩漏食材名單）
+       ========================================================================= */
+    const SEP_TOKENS = [
+      { id: "fish", name: "生鮮魚", img: RAW_LINKS.fresh_fish, bag: "cooler" },
+      { id: "pork", name: "生豬肉", img: RAW_LINKS.pork_good, bag: "cooler" },
+      { id: "chicken", name: "熟雞腿一盒", img: RAW_LINKS.chicken, bag: "cooked" },
+      { id: "sweetpotato", name: "地瓜", img: RAW_LINKS.good_sweetpotato, bag: "produce" },
+      { id: "potato", name: "馬鈴薯", img: RAW_LINKS.good_potato, bag: "produce" },
+      { id: "veg", name: "青江菜", img: RAW_LINKS.good_veg, bag: "produce" },
+      { id: "orange", name: "橘子", img: RAW_LINKS.good_orange, bag: "produce" },
+      { id: "egg", name: "雞蛋", img: RAW_LINKS.fresh_egg, bag: "eggbox" }
+    ];
+
+    const FOUR_BAGS = [
+      { id: "cooler", title: "🧊 保冰袋（底層）", sub: "生鮮低溫保冷、防止血水滴漏", color: "#0284C7" },
+      { id: "cooked", title: "🍱 熟食專用袋（上層）", sub: "即食熟食獨立存放、避免受壓污染", color: "#D97706" },
+      { id: "produce", title: "🥬 蔬果專用袋", sub: "生鮮農產透氣分裝、遠離生肉汁", color: "#059669" },
+      { id: "eggbox", title: "🥚 獨立防撞蛋盒", sub: "易碎外殼獨立保護、避免碰撞擠壓", color: "#7C3AED" }
+    ];
+
+    function renderSepGame(body) {
+      const d = gameState.sepData;
+      const remaining = SEP_TOKENS.filter(t => !d.assignments[t.id]);
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🛍️ 疑點採證：前景推車分袋隔離 <span class="tag-principle">食安五要：分</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 280%; background-position: 50% 80%;">
+          <div class="zoom-caption">生魚汁快滴到水果與熟食上，立即將 8 樣食材分裝隔離</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">請將 8 樣食材「點擊選取物件 ➔ 點擊目標袋／盒放入」或「拖曳放入」</div>
+          <div class="sep-pool">
+            ${remaining.length ? remaining.map(t => `
+              <div class="sep-token ${d.selectedId === t.id ? 'selected' : ''}"
+                   draggable="true"
+                   ondragstart="onDragSepStart(event, '${t.id}')"
+                   onclick="selectSepToken('${t.id}')">
+                <img src="${resolveGitHubUrl(t.img)}" alt="${t.name}" />
+                <span>${t.name}</span>
+              </div>
+            `).join('') : '<span style="color:#059669; font-weight:900;">✨ 8 樣食材全部妥善分袋完成！</span>'}
+          </div>
+
+          <div class="bags-four-grid">
+            ${FOUR_BAGS.map(b => {
+              const inside = SEP_TOKENS.filter(t => d.assignments[t.id] === b.id);
+              return `
+                <div class="bag-drop-card"
+                     style="border-color:${b.color};"
+                     ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                     ondragleave="this.classList.remove('drag-over');"
+                     ondrop="onDropSepBag(event, '${b.id}')"
+                     onclick="clickSepBag('${b.id}')">
+                  <div class="bag-drop-title" style="color:${b.color};">${b.title}</div>
+                  <div class="bag-drop-sub">${b.sub}</div>
+                  <div class="bag-drop-items">
+                    ${inside.map(it => `<div class="basket-pill"><img src="${resolveGitHubUrl(it.img)}" /><span>${it.name}</span></div>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div id="sep-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.sep) {
+        const fb = document.getElementById('sep-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>🎉 「分」原則過關！</strong><br>生熟食、蔬果與雞蛋分袋隔離，杜絕血水交叉污染。';
+      }
+    }
+
+    function selectSepToken(id) {
+      gameState.sepData.selectedId = id;
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    function onDragSepStart(e, id) {
+      gameState.sepData.selectedId = id;
+    }
+
+    function onDropSepBag(e, bagId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      clickSepBag(bagId);
+    }
+
+    function clickSepBag(bagId) {
+      const d = gameState.sepData;
+      if (!d.selectedId) return;
+      const token = SEP_TOKENS.find(t => t.id === d.selectedId);
+      if (!token) return;
+
+      if (token.bag !== bagId) {
+        deductOnce('sep-' + token.id + '-' + bagId, 10, '分（生熟食、蔬果或蛋盒分袋錯誤）');
+        renderSepGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('sep-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>❌ 分袋類別放錯囉！</strong><br>生魚肉需低溫保冰、熟食獨立裝袋、蔬果一袋、蛋裝防撞盒。';
+        return;
+      }
+
+      d.assignments[token.id] = bagId;
+      d.selectedId = null;
+
+      if (Object.keys(d.assignments).length === SEP_TOKENS.length) {
+        gameState.resolved.sep = true;
+        updateHUD();
+      }
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    /* =========================================================================
+       機制 4：【熱】要澈底加熱：拒絕現剖生蠔生魚片 + 回家長按復熱熟雞腿
+       ========================================================================= */
+    let heatInterval = null;
+    function renderHeatGame(body) {
+      const d = gameState.heatData;
+      const curTemp = Math.round(25 + (d.holdPct / 100) * 57);
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🔥 疑點採證：生海鮮與熟雞腿復熱 <span class="tag-principle">食安五要：熱</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 380%; background-position: 6% 74%;">
+          <div class="zoom-caption">海鮮攤老闆推薦現剖生蠔生吃，且買回家的熟雞腿需充分復熱</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">情境一：海鮮攤老闆熱情推薦現剖生蠔與生魚片，你要怎麼回應？</div>
+          <div class="action-chips" style="margin-bottom:12px;">
+            <button class="chip-btn" onclick="decideRawSeafood(true)">趁剛剖開最新鮮，當場直接生吃生蠔生魚片</button>
+            <button class="chip-btn ${d.rejectedRaw ? 'chosen-ok' : ''}" onclick="decideRawSeafood(false)">禮貌婉拒當場生食，只買回家煮熟吃的海鮮</button>
+          </div>
+
+          <div class="step-title">🏠 情境延伸：採買回家準備晚餐前，請「長按加熱鈕」徹底復熱熟雞腿</div>
+          <div class="heat-gauge-wrap">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="${resolveGitHubUrl(RAW_LINKS.chicken)}" style="width:76px; height:76px; object-fit:contain;" />
+              <div style="flex:1;">
+                <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:800;">
+                  <span>熟雞腿中心溫度：</span>
+                  <span id="heat-temp-label" style="color:${curTemp >= 75 ? '#059669' : '#0284C7'};">${curTemp}°C ${curTemp >= 75 ? '（已達安全殺菌標準！）' : '（中心溫度需達 70°C 以上，建議加熱至 75°C）'}</span>
+                </div>
+                <div class="heat-track">
+                  <div class="heat-fill" id="heat-fill-bar" style="width:${d.holdPct}%;"></div>
+                </div>
+                <button class="btn-primary" style="margin-top:2px;"
+                        onmousedown="startHeatHold()" onmouseup="stopHeatHold()" onmouseleave="stopHeatHold()"
+                        ontouchstart="startHeatHold()" ontouchend="stopHeatHold()">
+                  🔥 按住不放：充分復熱熟雞腿（目標 ≥ 75°C）
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="heat-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.heat) {
+        const fb = document.getElementById('heat-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>🎉 「熱」原則過關！</strong><br>拒吃生海鮮，並將熟雞腿中心復熱至 75°C 以上殺菌。';
+      }
+    }
+
+    function decideRawSeafood(eatRaw) {
+      const fb = document.getElementById('heat-fb');
+      if (eatRaw) {
+        deductOnce('heat-raw', 15, '熱（當場生食現剖生蠔生魚片）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>❌ 海鮮不可當場生食！</strong><br>生海鮮恐含病菌與寄生蟲，必須徹底煮熟才能食用。';
+      } else {
+        gameState.heatData.rejectedRaw = true;
+        renderHeatGame(document.getElementById('challenge-body'));
+        const nextFb = document.getElementById('heat-fb');
+        nextFb.className = 'feedback-banner success';
+        nextFb.innerHTML = '<strong>✅ 已婉拒生食海鮮！</strong><br>避開生食寄生蟲風險，請繼續長按加熱熟雞腿。';
+        checkHeatAllDone();
+      }
+    }
+
+    function startHeatHold() {
+      if (heatInterval) return;
+      heatInterval = setInterval(() => {
+        const d = gameState.heatData;
+        d.holdPct = Math.min(100, d.holdPct + 4);
+        const curTemp = Math.round(25 + (d.holdPct / 100) * 57);
+        const bar = document.getElementById('heat-fill-bar');
+        const lbl = document.getElementById('heat-temp-label');
+        if (bar) bar.style.width = d.holdPct + '%';
+        if (lbl) {
+          lbl.textContent = `${curTemp}°C ${curTemp >= 75 ? '（已達安全殺菌標準！）' : '（加熱中，請繼續按住...）'}`;
+          lbl.style.color = curTemp >= 75 ? '#059669' : '#D97706';
+        }
+        if (d.holdPct >= 100) {
+          stopHeatHold();
+          checkHeatAllDone();
+        }
+      }, 75);
+    }
+
+    function stopHeatHold() {
+      clearInterval(heatInterval);
+      heatInterval = null;
+      if (gameState.heatData.holdPct > 0 && gameState.heatData.holdPct < 100) {
+        const fb = document.getElementById('heat-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>⚠️ 加熱溫度還不夠喔！</strong><br>中心溫度需達 70°C 以上（建議 75°C），請繼續長按。';
+      }
+    }
+
+    function checkHeatAllDone() {
+      const d = gameState.heatData;
+      const fb = document.getElementById('heat-fb');
+      if (d.rejectedRaw && d.holdPct >= 100) {
+        gameState.resolved.heat = true;
+        updateHUD();
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>🎉 「熱」原則過關！</strong><br>拒吃生海鮮，並將熟雞腿中心復熱至 75°C 以上殺菌。';
+      } else if (!d.rejectedRaw && d.holdPct >= 100) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>⚠️ 尚未完成情境一選擇！</strong><br>熟雞腿已復熱完成，請先點選情境一正確做法。';
+      }
+    }
+
+    /* =========================================================================
+       機制 5：【存】要注意保存溫度：早市時間軸溫度模擬（25°C -> 34°C，滑桿 ≥ 09:30 解鎖）
+       ========================================================================= */
+    function renderStoreGame(body) {
+      const d = gameState.storeData;
+      const h = d.sliderHrs;
+      const times = ["07:30（剛開市）", "08:30（經過 1 小時）", "09:30（經過 2 小時）", "10:30（經過 3 小時）", "11:30（經過 4 小時）"];
+      const tofuT = ["25°C", "28°C", "30°C", "32°C", "34°C"];
+      const tofuS = ["已處於危險溫度帶", "細菌開始快速繁殖", "表面微黃滲出黏液", "產生酸敗異味", "嚴重腐敗變質！"];
+      const fishT = ["10°C", "16°C", "22°C", "26°C", "30°C"];
+      const fishS = ["碎冰開始融化", "魚身泡在融冰積水裡", "魚鰓轉暗紅、魚眼混濁", "腐敗菌與組織胺飆升", "發出明顯腥臭味！"];
+      const bacs = ["1 倍", "8 倍", "64 倍", "512 倍", "4,096 倍！"];
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🧊 疑點採證：常溫豆腐與融冰魚貨 <span class="tag-principle">食安五要：存</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 380%; background-position: 60% 38%;">
+          <div class="zoom-caption">中後方檯面豆腐放在室溫無冷藏盆中，魚貨浸泡在融化的冰水裡</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">拖動早市時間軸滑桿至「09:30（經過 2 小時）」以上，觀察 7°C～60°C 危險溫度帶變化</div>
+          <div class="timeline-panel">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800;">
+              <span>早上 07:30</span>
+              <span style="color:#D97706;">目前時段：${times[h]}</span>
+              <span>中午 11:30</span>
+            </div>
+            <input type="range" min="0" max="4" step="1" value="${h}" style="width:100%; margin:8px 0; accent-color:#F59E0B; cursor:pointer;" oninput="updateStoreSlider(this.value)" />
+            <div class="temp-cards-3">
+              <div class="temp-stat-box">
+                <div style="font-size:12px; color:#475569; font-weight:700;">常溫無冷藏豆腐溫度</div>
+                <div class="temp-big-num" style="color:${h >= 2 ? '#DC2626' : '#D97706'};">${tofuT[h]}</div>
+                <div style="font-size:12px; color:#334155;">${tofuS[h]}</div>
+              </div>
+              <div class="temp-stat-box">
+                <div style="font-size:12px; color:#475569; font-weight:700;">融冰積水魚貨溫度</div>
+                <div class="temp-big-num" style="color:${h >= 2 ? '#DC2626' : '#0284C7'};">${fishT[h]}</div>
+                <div style="font-size:12px; color:#334155;">${fishS[h]}</div>
+              </div>
+              <div class="temp-stat-box">
+                <div style="font-size:12px; color:#475569; font-weight:700;">危險溫度帶細菌倍增</div>
+                <div class="temp-big-num" style="color:${h >= 2 ? '#DC2626' : '#059669'};">${bacs[h]}</div>
+                <div style="font-size:12px; color:#334155;">7°C～60°C 快速倍增</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-title">
+            採買決策：${d.unlocked ? '觀察完成，請選擇正確採買方式' : '🔒 請先將滑桿拖至 09:30（經過 2 小時）以上解鎖按鈕'}
+          </div>
+          <div class="action-chips">
+            <button class="chip-btn" ${d.unlocked ? '' : 'disabled'} onclick="decideStoreChoice(false)">直接買下常溫豆腐與魚貨，回家再放進冰箱</button>
+            <button class="chip-btn ${gameState.resolved.store ? 'chosen-ok' : ''}" ${d.unlocked ? '' : 'disabled'} onclick="decideStoreChoice(true)">改去有冷藏設備的豆腐攤與鋪滿碎冰的魚攤</button>
+          </div>
+          <div id="store-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.store) {
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>🎉 「存」原則過關！</strong><br>避開 7°C～60°C 失溫食材，改選 7°C 以下冷藏與碎冰攤。';
+      }
+    }
+
+    function updateStoreSlider(val) {
+      const h = Number(val);
+      gameState.storeData.sliderHrs = h;
+      if (h >= 2) {
+        gameState.storeData.unlocked = true;
+      }
+      renderStoreGame(document.getElementById('challenge-body'));
+    }
+
+    function decideStoreChoice(isRight) {
+      if (!gameState.storeData.unlocked) return;
+      const fb = document.getElementById('store-fb');
+      if (!isRight) {
+        deductOnce('store-wrong', 15, '存（購買 7°C～60°C 失溫豆腐魚貨）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>❌ 常溫豆腐與失溫魚不可買！</strong><br>7°C～60°C 細菌快速繁殖產毒，回家再冰也無法殺菌。';
+      } else {
+        gameState.resolved.store = true;
+        updateHUD();
+        renderStoreGame(document.getElementById('challenge-body'));
+        const nextFb = document.getElementById('store-fb');
+        nextFb.className = 'feedback-banner success';
+        nextFb.innerHTML = '<strong>🎉 「存」原則過關！</strong><br>避開 7°C～60°C 失溫食材，改選 7°C 以下冷藏與碎冰攤。';
+      }
+    }
+
+    /* =========================================================================
+       結帳與通關檢核 + localStorage 自動存檔
+       ========================================================================= */
+    function attemptCheckout() {
+      const allResolved = Object.values(gameState.resolved).every(Boolean);
+      const allBagged = Object.values(gameState.bag).every(Boolean);
+
+      if (!allResolved || !allBagged) {
+        const missing = [];
+        if (!gameState.resolved.wash) missing.push('【洗】左中攤商雙手交叉污染處置');
+        if (!gameState.resolved.fresh) missing.push('【鮮】右側攤位買齊 8 樣食材並完成野菇決策');
+        if (!gameState.resolved.sep) missing.push('【分】前景推車 8 樣食材分袋隔離');
+        if (!gameState.resolved.heat) missing.push('【熱】拒吃生海鮮與熟雞腿復熱 ≥ 75°C');
+        if (!gameState.resolved.store) missing.push('【存】中後方常溫豆腐與融冰魚貨保存決策');
+
+        const body = document.getElementById('challenge-body');
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">⚠️ 尚有任務未完成，還不能結帳喔！</div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          <p style="font-size:15px; line-height:1.6;">請先完成以下食安任務：</p>
+          <ul style="font-size:14px; line-height:1.8; color:#B91C1C; font-weight:800;">
+            ${missing.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+          <div style="text-align:right;">
+            <button class="btn-primary" onclick="closeModal('modal-challenge')">繼續返回傳統市場排查</button>
+          </div>
+        `;
+        openModal('modal-challenge');
+        return;
+      }
+
+      const germAdded = Math.max(0, 100 - gameState.score);
+      let savedData = { stages: {} };
+      try {
+        const raw = localStorage.getItem('foodSafetyAgentData');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            savedData = parsed;
+          }
+        }
+      } catch (e) {}
+      if (!savedData.stages || typeof savedData.stages !== 'object') {
+        savedData.stages = {};
+      }
+      savedData.stages['stage7'] = {
+        cleared: true,
+        score: gameState.score,
+        germAdded: germAdded,
+        weaknesses: Array.from(stageWeaknesses)
+      };
+      try {
+        localStorage.setItem('foodSafetyAgentData', JSON.stringify(savedData));
+      } catch (e) {}
+
+      document.getElementById('victory-summary').innerHTML = `
+        <div style="font-size:16px; font-weight:900; color:#065F46;">
+          📋 食安特務戰績卡（守護值：${gameState.score} 分｜新增菌菌：${germAdded}）
+        </div>
+        <ul class="victory-card-list">
+          <li>✔ 洗：婉拒生魚手摸芭樂，生鮮分袋回家洗淨煮熟</li>
+          <li>✔ 鮮：挑齊 8 樣新鮮食材，並拒收來源不明野菇</li>
+          <li>✔ 分：生魚肉入保冰袋，與熟食蔬果蛋盒分開裝</li>
+          <li>✔ 熱：拒吃現剖生蠔，熟雞腿中心復熱達 75°C</li>
+          <li>✔ 存：避開 7°C～60°C 失溫食材，選低溫冷藏攤</li>
+        </ul>
+      `;
+      openModal('modal-victory');
+    }
+
+    function resetGame() {
+      if (freshStampTimer) {
+        clearTimeout(freshStampTimer);
+        freshStampTimer = null;
+      }
+      stageWeaknesses.clear();
+      wrongAttempts.clear();
+      gameState.score = 100;
+      document.getElementById('score-val').textContent = '100';
+      gameState.resolved = { wash: false, fresh: false, sep: false, heat: false, store: false };
+      gameState.bag = { chicken: false, sweetpotato: false, potato: false, veg: false, fish: false, orange: false, egg: false, pork: false };
+      gameState.washData = { uvMode: false, case1Ok: false, case2Ok: false };
+      gameState.freshData = {
+        currentIdx: 0,
+        selectedSide: null,
+        selectedEggChoice: null,
+        stampedSide: null,
+        transitioning: false,
+        mushroomPhase: false,
+        mushroomResolved: false,
+        eggStep: 1,
+        weighedA: false,
+        weighedB: false,
+        shakenA: false,
+        shakenB: false,
+        litA: false,
+        litB: false
+      };
+      gameState.sepData = { selectedId: null, assignments: {} };
+      gameState.heatData = { rejectedRaw: false, holdPct: 0 };
+      gameState.storeData = { sliderHrs: 0, unlocked: false };
+      updateHUD();
+      closeModal('modal-victory');
+      closeModal('modal-challenge');
+      openModal('modal-intro');
+    }
+
+    updateHUD();
+  </script>
+</body>
+</html>

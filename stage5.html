@@ -1,0 +1,3576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食安特務：我的日常飲食任務｜第五關：超市/超商</title>
+  <style>
+    :root {
+      --sky-top: #E0F2FE;
+      --cream-bg: #FFFDF7;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #EF4444;
+      --rose-dark: #DC2626;
+      --rose-light: #FEE2E2;
+      --blue: #0284C7;
+      --blue-light: #E0F2FE;
+      --ink: #1E293B;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 55%, #FEF3C7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 頂部明亮狀態列 */
+    .top-hud {
+      width: 100%;
+      max-width: 1360px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #FDE68A;
+      box-shadow: 0 4px 16px rgba(14, 116, 144, 0.08);
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-stage {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .game-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    /* 食安五要自動打勾列 */
+    .five-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #E2E8F0;
+    }
+
+    .five-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369A1;
+      margin-right: 2px;
+    }
+
+    .five-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #64748B;
+      border: 1.5px solid #CBD5E1;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .five-item.done {
+      background: var(--emerald-light);
+      color: #065F46;
+      border-color: var(--emerald);
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .score-pill {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .combo-pill {
+      background: #DBEAFE;
+      border: 1.5px solid #0284C7;
+      color: #0369A1;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: transform 0.2s;
+    }
+
+    .btn-hud {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-hud:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .btn-hud.active-hint {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1D4ED8;
+    }
+
+    .btn-hud.btn-lobby {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      color: #1D4ED8;
+      font-weight: 800;
+    }
+
+    .btn-hud.btn-lobby:hover {
+      background: #DBEAFE;
+    }
+
+    /* 主遊戲區：維持 16:9 比例 */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1360px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .viewport-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      border: 3px solid #FFFFFF;
+      background: #FFFBEB;
+    }
+
+    .scene-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(1.04) contrast(1.02);
+    }
+
+    /* 互動熱區設計 */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: all 0.25s ease;
+      z-index: 5;
+    }
+
+    /* 呼吸燈微光提示小圓點（未解決時顯示，已解決後隱藏） */
+    .pulse-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #F59E0B;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+      animation: pulseDotAnim 2s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    @keyframes pulseDotAnim {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.92);
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.65), 0 2px 6px rgba(0, 0, 0, 0.25);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.18);
+        box-shadow: 0 0 0 9px rgba(245, 158, 11, 0), 0 2px 10px rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    .hotspot.resolved .pulse-dot {
+      display: none;
+    }
+
+    /* 疑點提示框：僅對真正包含食安任務的熱區顯示黃色虛線框 */
+    .hotspot:not(.distractor).show-guide {
+      border: 2.5px dashed rgba(245, 158, 11, 0.95);
+      background: rgba(254, 243, 199, 0.22);
+      animation: pulseGuide 2s infinite;
+    }
+
+    .hotspot.resolved.show-guide {
+      border: 3px solid #10B981;
+      background: rgba(16, 185, 129, 0.14);
+      animation: none;
+    }
+
+    @keyframes pulseGuide {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    .hotspot:hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 統一過關視覺回饋：綠色實線外框 + 中央圓形大勾勾 + 底部綠色狀態膠囊 */
+    .hotspot.resolved {
+      border: 3px solid #10B981;
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .hotspot.resolved:hover {
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.85), 0 6px 18px rgba(6, 95, 70, 0.25);
+    }
+
+    .resolved-check-circle {
+      display: none;
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #10B981;
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(6, 95, 70, 0.35);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .hotspot.resolved .resolved-check-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: checkPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes checkPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .normal-badge-overlay {
+      display: none;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(236, 253, 245, 0.96);
+      border: 2px solid #10B981;
+      color: #065F46;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(6, 95, 70, 0.22);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    /* 貼近畫面最左側或最右側的熱區，底部標籤靠左或靠右對齊，避免超出 16:9 容器被裁切 */
+    .hotspot.align-left .normal-badge-overlay {
+      left: 6px;
+      transform: none;
+    }
+
+    .hotspot.align-right .normal-badge-overlay {
+      left: auto;
+      right: 6px;
+      transform: none;
+    }
+
+    .hotspot.resolved .normal-badge-overlay {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hotspot.resolved.align-left .normal-badge-overlay,
+    .hotspot.resolved.align-right .normal-badge-overlay {
+      animation: popInEdge 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes popInEdge {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 底部購物清單與任務進度列（完整對齊食安五要 5 區域） */
+    .bottom-dock {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .checklist-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checklist-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0369A1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bag-slot {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1.5px dashed #94A3B8;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      transition: all 0.3s;
+    }
+
+    .bag-slot.filled {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+      transition: all 0.2s;
+    }
+
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.42);
+    }
+
+    /* 通用明亮玻璃感 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      border: 3px solid #FDE68A;
+      padding: 20px 24px;
+      position: relative;
+      animation: modalSlide 0.28s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #F1F5F9;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-principle {
+      background: #FEF3C7;
+      color: #B45309;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-close {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-close:hover {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    .zoom-preview-box {
+      width: 100%;
+      height: 150px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #E2E8F0;
+      position: relative;
+      margin-bottom: 12px;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.15);
+    }
+
+    .zoom-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: var(--rose-light);
+      border: 1.5px solid var(--rose);
+      color: #991B1B;
+    }
+
+    .feedback-banner.success {
+      display: block;
+      background: var(--emerald-light);
+      border: 1.5px solid var(--emerald);
+      color: #065F46;
+    }
+
+    .feedback-banner.info {
+      display: block;
+      background: var(--blue-light);
+      border: 1.5px solid var(--blue);
+      color: #075985;
+    }
+
+    .subgame-panel {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0369A1;
+      margin-bottom: 8px;
+    }
+
+    /* LINE 群組對話氣泡樣式 */
+    .line-chat-box {
+      background: #8CABD9;
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border: 2px solid #7294C7;
+    }
+
+    .line-msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .line-avatar {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .line-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 86%;
+    }
+
+    .line-sender {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .line-bubble {
+      background: #FFFFFF;
+      color: #1E293B;
+      padding: 8px 12px;
+      border-radius: 4px 14px 14px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .line-bubble.me {
+      background: #8DE055;
+      border-radius: 14px 4px 14px 14px;
+      align-self: flex-end;
+    }
+
+    /* 互動元件樣式 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .flip-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s;
+      position: relative;
+    }
+
+    .flip-card:hover {
+      border-color: #F59E0B;
+      transform: translateY(-2px);
+    }
+
+    .flip-card.picked {
+      background: #ECFDF5;
+      border-color: #10B981;
+      box-shadow: 0 0 0 2px #10B981;
+    }
+
+    .flip-card.flagged-bad {
+      background: #FEF2F2;
+      border-color: #EF4444;
+      box-shadow: 0 0 0 2px #EF4444;
+    }
+
+    .action-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #1E293B;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 複選卡片樣式（保冷採買原則） */
+    .multi-check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .multi-check-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .multi-check-card:hover {
+      border-color: #0284C7;
+      background: #F0F9FF;
+    }
+
+    .multi-check-card.checked {
+      background: #ECFDF5;
+      border-color: #10B981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .checkbox-box {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 7px;
+      border: 2px solid #CBD5E1;
+      background: linear-gradient(180deg, #F8FAFC, #E2E8F0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: transparent;
+      transition: all 0.18s;
+    }
+
+    .multi-check-card.checked .checkbox-box {
+      background: #10B981;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .multi-check-text {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .multi-check-card.checked .multi-check-text {
+      color: #065F46;
+    }
+
+    /* 太陽日範例圖與商品驗貨台 */
+    .julian-ruler {
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border: 1.5px solid #93C5FD;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1E3A8A;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .julian-sample-wrap {
+      flex: 0 0 185px;
+      background: #FFFFFF;
+      border: 1.5px solid #93C5FD;
+      border-radius: 10px;
+      padding: 5px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(30, 58, 138, 0.08);
+    }
+
+    .julian-sample-img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .julian-sample-cap {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1D4ED8;
+      margin-top: 4px;
+    }
+
+    .julian-text-col {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .julian-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #FFFFFF;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 6px;
+      border: 1px solid #BFDBFE;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .inspect-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .inspect-card.decided-buy {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+
+    .inspect-card.decided-reject {
+      background: #FEF2F2;
+      border-color: #EF4444;
+    }
+
+    .label-box {
+      background: #F8FAFC;
+      border: 1px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+      margin-top: 6px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-buy {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-buy:hover { background: #D1FAE5; }
+    .btn-buy.active { background: #10B981; color: #FFFFFF; }
+
+    .btn-reject {
+      background: #FEF2F2;
+      border: 1.5px solid #EF4444;
+      color: #991B1B;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-reject:hover { background: #FEE2E2; }
+    .btn-reject.active { background: #EF4444; color: #FFFFFF; }
+
+    /* ================= 五大標章認證站（支援雙標章蓋章台） ================= */
+    .dual-seal-tip {
+      background: linear-gradient(135deg, #EFF6FF, #E0F2FE);
+      border: 1.5px solid #38BDF8;
+      color: #0369A1;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .seal-card-pool {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .seal-drag-card {
+      background: #FFFFFF;
+      border: 2.5px solid #F59E0B;
+      border-radius: 13px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      cursor: grab;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.14);
+      position: relative;
+    }
+
+    .seal-drag-card:hover {
+      transform: translateY(-3px);
+      background: #FFFBEB;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+    }
+
+    .seal-drag-card.selected-card {
+      border-color: #0284C7;
+      background: #E0F2FE;
+      transform: scale(1.04);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.32);
+    }
+
+    .seal-drag-card.dragging {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+
+    .seal-badge-tag {
+      font-size: 11px;
+      font-weight: 900;
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .quest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .cart-target-card {
+      background: #FFFFFF;
+      border: 2.5px dashed #94A3B8;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cart-target-card.awaiting-drop {
+      border-color: #0284C7;
+      background: #F0F9FF;
+      animation: pulseTarget 1.4s infinite;
+    }
+
+    @keyframes pulseTarget {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.25); }
+      50% { box-shadow: 0 0 0 5px rgba(2, 132, 199, 0); }
+    }
+
+    .cart-target-card.drag-over {
+      border-color: #0284C7;
+      background: #DBEAFE;
+      transform: scale(1.02);
+    }
+
+    .cart-target-card.matched {
+      border: 2.5px solid #10B981;
+      background: #ECFDF5;
+      cursor: default;
+      animation: none;
+    }
+
+    .seal-slot-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .matched-pill {
+      background: #D1FAE5;
+      border: 1px solid #10B981;
+      color: #065F46;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .empty-seal-slot {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+
+    .scenario-box {
+      background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+      border: 2px solid #F59E0B;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-top: 8px;
+    }
+
+    .scenario-progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .s-dot {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: #64748B;
+    }
+
+    .s-dot.active {
+      background: #0284C7;
+      border-color: #0369A1;
+      color: #FFFFFF;
+    }
+
+    .s-dot.done {
+      background: #10B981;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .scenario-option-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .scenario-seal-btn {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .scenario-seal-btn:hover {
+      border-color: #0284C7;
+      background: #F0F9FF;
+      transform: translateY(-2px);
+    }
+
+    /* ================= 手機掃碼查詢與一Q科普 ================= */
+    .scan-stage-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.4fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .scan-desk {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .draggable-phone {
+      width: 100%;
+      background: linear-gradient(135deg, #E0F2FE, #BAE6FD);
+      border: 2.5px solid #0284C7;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: grab;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+      transition: all 0.2s;
+    }
+
+    .draggable-phone:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+    }
+
+    .draggable-phone.selected-phone {
+      border-color: #F59E0B;
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+      transform: scale(1.02);
+    }
+
+    .qr-drop-zone {
+      width: 100%;
+      border: 2.5px dashed #F59E0B;
+      background: #FFFBEB;
+      border-radius: 14px;
+      padding: 11px;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+
+    .qr-drop-zone:hover, .qr-drop-zone.drag-over {
+      border-color: #0284C7;
+      background: #E0F2FE;
+      transform: scale(1.02);
+    }
+
+    .qr-drop-zone.scanned {
+      border: 2.5px solid #10B981;
+      background: #ECFDF5;
+      cursor: pointer;
+      transform: none;
+    }
+
+    .qr-drop-zone.locked {
+      border: 2px dashed #CBD5E1;
+      background: #F1F5F9;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .phone-screen-frame {
+      background: #0F172A;
+      border-radius: 20px;
+      padding: 11px;
+      border: 3px solid #334155;
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: all 0.3s;
+    }
+
+    .web-portal-box {
+      background: #FFFFFF;
+      color: #1E293B;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12.5px;
+    }
+
+    .web-portal-banner-wrap {
+      width: 100%;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 8px;
+      text-align: center;
+      cursor: zoom-in;
+    }
+
+    .web-portal-banner {
+      width: 100%;
+      height: auto;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .web-data-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 6px;
+      border-bottom: 1px solid #F1F5F9;
+      gap: 6px;
+    }
+
+    .drag-tag-chip {
+      background: #FEF3C7;
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: grab;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+    }
+
+    .drag-tag-chip:hover {
+      transform: scale(1.05);
+      background: #FDE68A;
+    }
+
+    .drag-tag-chip.selected-chip {
+      background: #0284C7;
+      border-color: #38BDF8;
+      color: #FFFFFF;
+    }
+
+    .drag-tag-chip.used {
+      background: #D1FAE5;
+      border-color: #10B981;
+      color: #065F46;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .line-blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 98px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 2px dashed #0284C7;
+      background: #F0F9FF;
+      color: #0369A1;
+      font-weight: 900;
+      font-size: 12.5px;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: all 0.2s;
+    }
+
+    .line-blank-slot:hover {
+      background: #E0F2FE;
+    }
+
+    .line-blank-slot.filled {
+      border: 2px solid #10B981;
+      background: #ECFDF5;
+      color: #065F46;
+      cursor: default;
+    }
+
+    /* 冷凍櫃溫度計與巡檢 UI */
+    .freezer-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0F172A;
+      color: #E0F2FE;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 2px solid #38BDF8;
+    }
+
+    .temp-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1.5px solid #475569;
+      background: #1E293B;
+      color: #E2E8F0;
+      transition: all 0.2s;
+    }
+
+    .temp-pill:hover {
+      border-color: #38BDF8;
+      background: #334155;
+    }
+
+    .temp-pill.checked-ok {
+      background: #064E3B;
+      color: #A7F3D0;
+      border-color: #10B981;
+    }
+
+    /* 雙袋裝箱拖曳/點擊分類 */
+    .prep-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 44px;
+      padding: 10px;
+      background: #FFFFFF;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+    }
+
+    .prep-item {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: grab;
+      transition: all 0.18s;
+    }
+
+    .prep-item.selected {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #0369A1;
+      transform: scale(1.06);
+    }
+
+    .tray-box {
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 115px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tray-box.drag-over {
+      transform: scale(1.02);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+    }
+
+    .tray-raw {
+      background: #FEF2F2;
+      border: 2.5px dashed #EF4444;
+    }
+
+    .tray-cooked {
+      background: #ECFDF5;
+      border: 2.5px dashed #10B981;
+    }
+
+    .tray-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tray-tag {
+      background: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid #CBD5E1;
+    }
+
+    /* 超商微波爐按鍵設定模擬器 */
+    .mw-display {
+      background: #0F172A;
+      color: #38BDF8;
+      font-family: monospace;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 2px solid #334155;
+    }
+
+    .mw-bar-wrap {
+      width: 100%;
+      height: 16px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid #475569;
+    }
+
+    .mw-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38BDF8, #10B981);
+      transition: width 0.2s ease;
+    }
+
+    .mw-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mw-key-btn {
+      background: #1E293B;
+      border: 1.5px solid #475569;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mw-key-btn:hover {
+      background: #0284C7;
+      border-color: #38BDF8;
+    }
+
+    .mw-key-btn.active-key {
+      background: #0369A1;
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+    }
+
+    .mw-key-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-next-step {
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      transition: transform 0.15s;
+    }
+
+    .btn-next-step:hover {
+      transform: translateY(-1px);
+    }
+
+    .handbook-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hb-row {
+      background: #F8FAFC;
+      border-left: 5px solid #F59E0B;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .hb-seal-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hb-seal-item {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* 結算戰績卡清單 */
+    .victory-card-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .victory-card-list li {
+      background: #FFFFFF;
+      border: 1.5px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .victory-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn-lobby-main {
+      background: linear-gradient(135deg, #0284C7, #1D4ED8);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+      transition: all 0.2s;
+    }
+
+    .btn-lobby-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.45);
+    }
+
+    @media (max-width: 820px) {
+      .five-pill-bar { width: 100%; justify-content: center; }
+      .grid-2, .grid-3, .mw-keypad, .multi-check-grid, .scan-stage-grid, .hb-seal-list, .quest-grid { grid-template-columns: 1fr; }
+      .seal-card-pool, .scenario-option-grid { grid-template-columns: repeat(2, 1fr); }
+      .game-title { font-size: 15px; }
+      .julian-sample-wrap { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部明亮狀態列 -->
+  <header class="top-hud">
+    <div class="brand-box">
+      <span class="badge-stage">第五關｜超市 / 超商</span>
+      <span class="game-title">食安特務：我的日常飲食任務</span>
+    </div>
+
+    <!-- 食安五要自動打勾口訣列 -->
+    <div class="five-pill-bar" aria-label="食安五要進度">
+      <span class="five-label">食安五要：</span>
+      <div class="five-item" id="pill-wash"><span class="chk">○</span> 洗</div>
+      <div class="five-item" id="pill-fresh"><span class="chk">○</span> 鮮</div>
+      <div class="five-item" id="pill-sep"><span class="chk">○</span> 分</div>
+      <div class="five-item" id="pill-heat"><span class="chk">○</span> 熱</div>
+      <div class="five-item" id="pill-store"><span class="chk">○</span> 存</div>
+    </div>
+
+    <div class="hud-actions">
+      <div class="score-pill">🛡️ 食安守護值：<span id="score-val">100</span></div>
+      <div class="combo-pill" id="combo-pill">🔥 連擊：0</div>
+      <button class="btn-hud" id="btn-toggle-guide" onclick="toggleGuide()">💡 疑點提示框</button>
+      <button class="btn-hud" onclick="openModal('modal-handbook')">📘 五大標章總覽手冊</button>
+      <button class="btn-hud" onclick="resetGame()">🔄 重新開始</button>
+      <button class="btn-hud btn-lobby" onclick="location.href='index.html'">🏠 返回大廳</button>
+    </div>
+  </header>
+
+  <!-- 16:9 場景主舞台 -->
+  <main class="stage-wrapper">
+    <div class="viewport-16-9" id="scene-container">
+      <img class="scene-bg" src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage5.jpeg" alt="超市與便利商店採買情境背景" />
+
+      <!-- 1. 【洗】烘焙麵包自助區與熟食試吃區 -->
+      <div class="hotspot" id="hs-wash"
+           style="left: 27%; top: 34%; width: 23%; height: 22%;"
+           data-tip="烘焙麵包區與熟食試吃攤"
+           onclick="openChallenge('wash')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 麵包夾裝袋・試吃用牙籤</div>
+      </div>
+
+      <!-- 2. 【鮮】生鮮蔬果、冷藏鮮食（靠左對齊避免裁切） -->
+      <div class="hotspot align-left" id="hs-fresh"
+           style="left: 1%; top: 18%; width: 26%; height: 73%;"
+           data-tip="生鮮蔬果與冷藏鮮食貨架"
+           onclick="openChallenge('fresh')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 日期標章與掃碼把關完成</div>
+      </div>
+
+      <!-- 3. 【分】購物推車與收銀台購物袋 -->
+      <div class="hotspot" id="hs-sep"
+           style="left: 33%; top: 55%; width: 47%; height: 42%;"
+           data-tip="購物推車與結帳購物袋"
+           onclick="openChallenge('sep')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 生熟食雙袋分裝完成</div>
+      </div>
+
+      <!-- 4. 【熱】右下角超商微波爐（靠右對齊避免裁切） -->
+      <div class="hotspot align-right" id="hs-heat"
+           style="left: 74%; top: 61%; width: 25%; height: 36%;"
+           data-tip="超商微波爐與即食便當區"
+           onclick="openChallenge('heat')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 依指示微波・中心已熱透</div>
+      </div>
+
+      <!-- 5. 【存】右側冷凍食品櫃（靠右對齊避免裁切） -->
+      <div class="hotspot align-right" id="hs-store"
+           style="left: 81%; top: 10%; width: 18%; height: 50%;"
+           data-tip="冷凍食品櫃"
+           onclick="openChallenge('store')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ -18°C以下・保冷妥善冰存</div>
+      </div>
+
+      <!-- 6. 無害干擾探索區：後方收銀台結帳動線（提示框過濾排除） -->
+      <div class="hotspot distractor" id="hs-safe-peers"
+           style="left: 53%; top: 34%; width: 18%; height: 22%;"
+           data-tip="後方自助結帳與排隊區"
+           onclick="inspectSafeZone()">
+        <span class="pulse-dot"></span>
+      </div>
+    </div>
+
+    <!-- 底部購物清單與任務進度列（完整對齊食安五要 5 區域） -->
+    <section class="bottom-dock">
+      <div class="checklist-group">
+        <div class="checklist-title">🛒 採買總召五要進度：</div>
+        <div class="bag-slot" id="slot-wash">⬜ 1. 麵包試吃</div>
+        <div class="bag-slot" id="slot-fresh">⬜ 2. 標章與日期</div>
+        <div class="bag-slot" id="slot-sep">⬜ 3. 生熟分袋</div>
+        <div class="bag-slot" id="slot-heat">⬜ 4. 微波加熱</div>
+        <div class="bag-slot" id="slot-store">⬜ 5. 冷凍保冷</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="progress-text" style="font-size:13px; font-weight:800; color:#475569;">已排除風險：0 / 5</span>
+        <button class="btn-checkout" onclick="attemptCheckout()">🛍️ 結束採買平安回家</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="hover-tooltip" id="hover-tip"></div>
+
+  <!-- 1. 開場任務說明視窗 -->
+  <div class="modal-backdrop open" id="modal-intro">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-header">
+        <div class="modal-title">🕵️‍♂️ 第五關：超市／超商採買總召</div>
+      </div>
+
+      <div class="line-chat-box" style="margin-bottom: 6px;">
+        <div style="text-align:center; font-size:12px; font-weight:800; color:#0F172A; background:rgba(255,255,255,0.7); padding:3px 10px; border-radius:999px; align-self:center;">
+          💬 八年三班烤肉趴籌備群組（今日：12/11，太陽日 345）
+        </div>
+        <div class="line-msg-row">
+          <div class="line-avatar">🧑‍🏫</div>
+          <div class="line-bubble-wrap">
+            <span class="line-sender">班長</span>
+            <div class="line-bubble">明天班級烤肉趴，請幫大家把關五大食品標章與採買安全！</div>
+          </div>
+        </div>
+        <div class="line-msg-row" style="justify-content:flex-end;">
+          <div class="line-bubble-wrap" style="align-items:flex-end;">
+            <span class="line-sender">你（採買總召）</span>
+            <div class="line-bubble me">收到！我這就巡檢架上食材、生熟分袋與加熱保存溫度。💪</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn-primary" style="font-size:16px; padding:12px 24px;" onclick="startMission()">🚀 推購物車開始採買巡檢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 動態挑戰視窗 -->
+  <div class="modal-backdrop" id="modal-challenge">
+    <div class="modal-card" id="challenge-body"></div>
+  </div>
+
+  <!-- 3. 台灣五大食品認證標章總覽手冊視窗 -->
+  <div class="modal-backdrop" id="modal-handbook">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📘 台灣五大食品認證標章總覽與食安手冊</div>
+        <button class="btn-close" onclick="closeModal('modal-handbook')">✕</button>
+      </div>
+      <div class="handbook-grid">
+        <div class="hb-row">
+          <strong>🏅 台灣五大食品認證標章總覽（一句話快速選購指南）：</strong>
+          <div style="background:#FFFBEB; border:1px solid #FCD34D; border-radius:8px; padding:7px 10px; margin-top:6px; font-size:12.5px; color:#92400E;">
+            • 買<strong>國產新鮮食材／初級加工品</strong> ➔ 找 <strong>CAS</strong><br>
+            • 追求<strong>無農藥、無化肥、純淨自然</strong> ➔ 找 <strong>有機農產品</strong><br>
+            • 買<strong>生鮮豬、牛、雞等畜禽肉品</strong> ➔ 認明 <strong>屠宰衛生合格標誌</strong><br>
+            • 想知道農產品<strong>「是誰種的、怎麼種的」</strong> ➔ 掃 <strong>TAP 產銷履歷</strong><br>
+            • 買<strong>餅乾、飲料、罐頭等一般加工食品</strong> ➔ 找 <strong>TQF</strong>
+          </div>
+          <div style="background:#EFF6FF; border:1px solid #93C5FD; border-radius:8px; padding:7px 10px; margin-top:6px; font-size:12.5px; color:#1E3A8A;">
+            <strong>✨ 雙標章並存小知識：</strong>同一項商品常同時貼有<strong>兩種標章</strong>雙重把關！例如：生鮮肉品常同時有<strong>「屠宰衛生合格＋CAS」</strong>、洗選蛋常有<strong>「CAS＋TAP 產銷履歷」</strong>、有機蔬果常有<strong>「有機農產品＋TAP 產銷履歷」</strong>、國產冷凍調理肉品常有<strong>「CAS＋TQF」</strong>。
+          </div>
+          <div class="hb-seal-list">
+            <div class="hb-seal-item">
+              <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_gas.png" alt="CAS標章" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" />
+              <div><strong>1. 台灣優良農產品 CAS 標章</strong><br><span style="color:#0369A1;font-weight:700;">適用：國產農、水、畜、林產品及其初級加工品</span><br>強調國產原料可追溯（與進口品區隔），四大精神：原料國產可追溯、衛生安全把關、優良品質規格、包裝標示清楚。</div>
+            </div>
+            <div class="hb-seal-item">
+              <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_product.png" alt="有機農產品標章" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" />
+              <div><strong>2. 台灣有機農產品標章</strong><br><span style="color:#0369A1;font-weight:700;">適用：農產品或農產初級加工品</span><br>全程不使用化學肥料、化學農藥、食品添加物及基因改造生物，並經第三方驗證；三片綠葉象徵驗證單位、生產者與消費者永續結合。</div>
+            </div>
+            <div class="hb-seal-item">
+              <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_meat.png" alt="屠宰衛生合格標誌" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" />
+              <div><strong>3. 屠宰衛生合格標誌</strong><br><span style="color:#0369A1;font-weight:700;">適用：畜禽屠體及其肉品</span><br>雙重獸醫把關：先由臨床獸醫師檢查健康，載往屠宰場後再由政府派駐檢查人員檢驗，剔除不適食用肉品。</div>
+            </div>
+            <div class="hb-seal-item">
+              <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_tap.png" alt="TAP產銷履歷標章" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" />
+              <div><strong>4. 產銷履歷農產品標章（TAP）</strong><br><span style="color:#0369A1;font-weight:700;">適用：農、水、畜、林產品及其初級加工品</span><br>三大特色：資訊公開可追溯（掃 QR Code 可查生產者、產地、生產紀錄與包裝日期）、符合臺灣良好農業規範（TGAP）、第三方驗證。</div>
+            </div>
+            <div class="hb-seal-item" style="grid-column: 1 / -1;">
+              <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_tqf.png" alt="TQF標章" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" />
+              <div><strong>5. 台灣優良食品 TQF 標章（Total Quality Food）</strong><br><span style="color:#0369A1;font-weight:700;">適用：各類型加工食品（餅乾、飲料、罐頭等）</span><br>由舊有 GMP 標章轉型升級，重視源頭管理與業者自律管理上下游，每年不定期稽查並由全國認證基金會（TAF）獨立把關。</div>
+            </div>
+          </div>
+          <div style="margin-top:8px; font-size:12.5px; color:#334155;">
+            • <strong>補充比較「台灣農產品生產追溯條碼（一Q）」：</strong>只有 QR Code 沒有標章，一樣可以掃出農民是誰，但它是<strong>農民自己上網登錄</strong>的，不像 TAP 產銷履歷有第三方驗證機構實地稽核把關。
+          </div>
+        </div>
+
+        <div class="hb-row" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+          <div style="flex:0 0 165px; text-align:center; background:#fff; padding:5px; border-radius:8px; border:1px solid #CBD5E1;">
+            <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_solarday.jpeg"
+                 alt="太陽日標示範例圖"
+                 style="width:100%; height:105px; object-fit:cover; border-radius:6px; display:block;" />
+            <span style="font-size:11px; font-weight:800; color:#475569;">太陽日標示位置範例（74）</span>
+          </div>
+          <div style="flex:1; min-width:240px;">
+            <strong>📅 太陽日（1～365）與包裝完整性：</strong><br>
+            • 1/1 為 1、12/31 為 365（今日 12/11 為第 345 天）。數字越接近當天代表越晚包裝上架、愈新鮮！<br>
+            • <strong>包裝不能破或鼓起：</strong>確認便當封膜、袋裝麵包或盒裝餐點沒有破損、漏汁、封口鬆脫或異常膨脹。
+          </div>
+        </div>
+
+        <div class="hb-row"><strong>🌡️ 台灣食安衛教溫度標準：</strong><br>
+          • <strong>危險溫度帶：</strong><strong>7°C～60°C</strong>（細菌最容易快速繁殖，鮮食不可久放室溫）。<br>
+          • <strong>冷藏與冷凍標準：</strong><strong>7°C 以下冷藏（建議 5°C 以下保鮮效果更佳）</strong>；冷凍食品櫃應維持在 <strong>-18°C 以下</strong>，避開大量水珠退冰變軟或厚霜冰柱包裝。<br>
+          • <strong>復熱與烹調殺菌標準：</strong><strong>中心溫度達 70°C 以上（一般烹調建議加熱至 75°C 更安全）</strong>。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 通關結算視窗 -->
+  <div class="modal-backdrop" id="modal-victory">
+    <div class="modal-card" style="text-align:center; border-color:#10B981; max-width: 680px;">
+      <div style="font-size:48px; margin-bottom:4px;">🏆</div>
+      <div class="modal-title" style="justify-content:center; font-size:23px; color:#065F46;">第五關任務圓滿達成！烤肉趴採買大成功！</div>
+      <div id="victory-rank-badge" style="display:inline-block; margin-top:8px; padding:6px 16px; border-radius:999px; background:#FEF3C7; border:2px solid #F59E0B; color:#92400E; font-weight:900; font-size:15px;"></div>
+      <div id="victory-summary" style="background:#ECFDF5; border:2px solid #10B981; border-radius:14px; padding:14px 16px; text-align:left; margin:14px 0; font-size:14px; line-height:1.6;"></div>
+      <div class="victory-btn-row">
+        <button class="btn-lobby-main" onclick="location.href='index.html'">🏠 返回遊戲大廳（查看菌菌診斷）</button>
+        <button class="btn-checkout" onclick="resetGame()">🔄 再挑戰一次本關</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 太陽日範例圖放大檢視視窗 -->
+  <div class="modal-backdrop" id="modal-solarday-zoom" onclick="closeModal('modal-solarday-zoom')">
+    <div class="modal-card" style="max-width:560px; text-align:center;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">🔍 生鮮包裝「太陽日」標示位置範例</div>
+        <button class="btn-close" onclick="closeModal('modal-solarday-zoom')">✕</button>
+      </div>
+      <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_solarday.jpeg"
+           alt="太陽日標示範例大圖"
+           style="width:100%; border-radius:12px; border:2px solid #CBD5E1; display:block;" />
+      <p style="font-size:13.5px; color:#334155; line-height:1.6; margin:10px 0 0; text-align:left;">
+        💡 <strong>判讀重點：</strong>紅圈處方框內的數字（範例為 <strong>74</strong>）即為該年累積天數的「太陽日」包裝編碼。將商品上的太陽日與<strong>今日（12/11＝第 345 天）</strong>比對，數字越接近 345 代表越晚包裝上架、愈新鮮！
+      </p>
+    </div>
+  </div>
+
+  <!-- 6. 產銷履歷資訊網網頁截圖放大檢視視窗 -->
+  <div class="modal-backdrop" id="modal-web-zoom" onclick="closeModal('modal-web-zoom')">
+    <div class="modal-card" style="max-width:720px; text-align:center;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">🔍 《產銷履歷農產品資訊網》完整畫面檢視</div>
+        <button class="btn-close" onclick="closeModal('modal-web-zoom')">✕</button>
+      </div>
+      <img src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/stage5_web.jpeg"
+           alt="產銷履歷農產品資訊網完整圖"
+           style="width:100%; height:auto; max-height:75vh; object-fit:contain; border-radius:12px; border:2px solid #CBD5E1; display:block; margin:0 auto;" />
+    </div>
+  </div>
+
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/";
+    const SCENE_IMG = RAW_BASE + "bg_stage5.jpeg";
+    const SOLAR_DAY_IMG = RAW_BASE + "stage5_solarday.jpeg";
+
+    const ASSETS = {
+      tea: RAW_BASE + "stag5_tea.png",
+      corn: RAW_BASE + "stage5_corn.png",
+      egg: RAW_BASE + "stage5_egg.png",
+      cas: RAW_BASE + "stage5_gas.png",
+      guava: RAW_BASE + "stage5_guava.png",
+      pork: RAW_BASE + "stage5_pork.png",
+      organic: RAW_BASE + "stage5_product.png",
+      meat: RAW_BASE + "stage5_meat.png",
+      qrcode: RAW_BASE + "stage5_qrcode.png",
+      scan: RAW_BASE + "stage5_scan.png",
+      tap: RAW_BASE + "stage5_tap.png",
+      eggtag: RAW_BASE + "stage5_eggtag.png",
+      tqf: RAW_BASE + "stage5_tqf.png",
+      web: RAW_BASE + "stage5_web.jpeg"
+    };
+
+    /* 弱點收集器與錯題單次扣分保護 */
+    const stageWeaknesses = new Set();
+    const wrongAttempts = new Set();
+
+    const gameState = {
+      briefingRead: false,
+      score: 100,
+      combo: 0,
+      maxCombo: 0,
+      guideVisible: false,
+      resolved: {
+        wash: false,
+        fresh: false,
+        sep: false,
+        heat: false,
+        store: false
+      },
+      washData: { fixedBread: false, fixedSample: false },
+      freshData: {
+        phase: 1,
+        decisions: {},
+        friendlyChoice: null,
+        selectedSealId: null,
+        matchedSeals: {},
+        scenarioStep: 0,
+        sealQuizDone: false,
+        phoneSelected: false,
+        eggScanned: false,
+        selectedWebTag: null,
+        filledCounty: false,
+        filledVerifier: false,
+        sentToGroup: false,
+        guavaScanned: false,
+        iqQuizDone: false
+      },
+      sepData: { selectedItem: null, rawBag: [], readyBag: [] },
+      heatData: { mwSeconds: 0, lastKey: '', keySolved: false, checkedCenter: false },
+      storeData: {
+        tempChecked: false,
+        flaggedBadIds: [],
+        coldRuleCheckedIds: [],
+        coldRulesSubmitted: false
+      }
+    };
+
+    // 懸浮提示（純中性名稱）
+    const hoverTip = document.getElementById('hover-tip');
+    document.querySelectorAll('.hotspot').forEach(hs => {
+      hs.addEventListener('mouseenter', () => {
+        hoverTip.textContent = hs.dataset.tip;
+        hoverTip.style.display = 'block';
+      });
+      hs.addEventListener('mousemove', e => {
+        hoverTip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + 'px';
+        hoverTip.style.top = Math.max(10, e.clientY - 36) + 'px';
+      });
+      hs.addEventListener('mouseleave', () => {
+        hoverTip.style.display = 'none';
+      });
+    });
+
+    function startMission() {
+      gameState.briefingRead = true;
+      closeModal('modal-intro');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function toggleGuide() {
+      gameState.guideVisible = !gameState.guideVisible;
+      const btn = document.getElementById('btn-toggle-guide');
+      btn.classList.toggle('active-hint', gameState.guideVisible);
+      document.querySelectorAll('.hotspot:not(.distractor)').forEach(el => {
+        el.classList.toggle('show-guide', gameState.guideVisible);
+      });
+    }
+
+    function addComboBonus(bonus = 2) {
+      gameState.combo += 1;
+      if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+      if (gameState.combo >= 2) {
+        gameState.score = Math.min(130, gameState.score + bonus);
+      }
+      document.getElementById('score-val').textContent = gameState.score;
+      const cp = document.getElementById('combo-pill');
+      cp.textContent = `🔥 連擊：${gameState.combo}`;
+      cp.style.transform = 'scale(1.12)';
+      setTimeout(() => { cp.style.transform = 'scale(1)'; }, 180);
+    }
+
+    /* 錯題單次扣分保護 + 弱點收集器 */
+    function recordWrongAttempt(attemptKey, points, weaknessText) {
+      gameState.combo = 0;
+      document.getElementById('combo-pill').textContent = '🔥 連擊：0';
+      if (weaknessText) {
+        stageWeaknesses.add(weaknessText);
+      }
+      if (!wrongAttempts.has(attemptKey)) {
+        wrongAttempts.add(attemptKey);
+        gameState.score = Math.max(0, gameState.score - points);
+        document.getElementById('score-val').textContent = gameState.score;
+      }
+    }
+
+    function updateHUD() {
+      const keys = ['wash', 'fresh', 'sep', 'heat', 'store'];
+      const slotLabels = {
+        wash: '1. 麵包試吃',
+        fresh: '2. 標章與日期',
+        sep: '3. 生熟分袋',
+        heat: '4. 微波加熱',
+        store: '5. 冷凍保冷'
+      };
+      let count = 0;
+      keys.forEach(k => {
+        const pill = document.getElementById('pill-' + k);
+        const hs = document.getElementById('hs-' + k);
+        const slot = document.getElementById('slot-' + k);
+        if (gameState.resolved[k]) {
+          count++;
+          pill.classList.add('done');
+          pill.querySelector('.chk').textContent = '✔';
+          hs.classList.add('resolved');
+          if (slot) {
+            slot.classList.add('filled');
+            slot.textContent = '✅ ' + slotLabels[k];
+          }
+        } else {
+          pill.classList.remove('done');
+          pill.querySelector('.chk').textContent = '○';
+          hs.classList.remove('resolved');
+          if (slot) {
+            slot.classList.remove('filled');
+            slot.textContent = '⬜ ' + slotLabels[k];
+          }
+        }
+      });
+
+      document.getElementById('progress-text').textContent = `已排除風險：${count} / 5`;
+    }
+
+    function inspectSafeZone() {
+      const body = document.getElementById('challenge-body');
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">👀 現場觀察：後方自助結帳櫃檯</div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 320%; background-position: 62% 45%;">
+          <div class="zoom-caption">顧客正在結帳付款，檯面保持乾燥整潔</div>
+        </div>
+        <div class="feedback-banner info">
+          <strong>後方結帳區無食安違規</strong><br>
+          檯面乾燥整潔，請繼續排查其餘五個任務區域。
+        </div>
+      `;
+      openModal('modal-challenge');
+    }
+
+    function openChallenge(type) {
+      if (!gameState.briefingRead) gameState.briefingRead = true;
+      const body = document.getElementById('challenge-body');
+      if (type === 'wash') renderWashGame(body);
+      else if (type === 'fresh') renderFreshGame(body);
+      else if (type === 'sep') renderSepGame(body);
+      else if (type === 'heat') renderHeatGame(body);
+      else if (type === 'store') renderStoreGame(body);
+      openModal('modal-challenge');
+    }
+
+    /* ================= 機制 1：【洗】雙現場衛生處置 ================= */
+    function renderWashGame(body) {
+      const d = gameState.washData;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🥖 疑點採證：烘焙麵包區與熟食試吃攤 <span class="tag-principle">食安五要：洗</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 290%; background-position: 38% 43%;">
+          <div class="zoom-caption">顧客在未洗手的情況下，徒手按壓麵包又直接用手拿試吃品</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">請針對兩個現場選擇正確的食安處置方式：</div>
+          <div class="grid-2">
+            <div class="flip-card ${d.fixedBread ? 'picked' : ''}" style="text-align:left; cursor:default;">
+              <strong>🥐 現場一：開放式烘焙麵包架</strong>
+              <p style="font-size:12.5px; color:#475569; margin:6px 0 10px;">架上無包裝麵包暴露在外，剛有顧客徒手按壓後放回。</p>
+              <div class="action-chips" style="flex-direction:column;">
+                <button class="chip-btn" style="width:100%;" onclick="solveWashPart('bread', 'wrong1')">🙌 挑選最內側沒被顧客按壓過的麵包直接拿取</button>
+                <button class="chip-btn" style="width:100%;" onclick="solveWashPart('bread', 'ok')">🥖 請店員撤下被按過的麵包再用夾子夾取入袋</button>
+                <button class="chip-btn" style="width:100%;" onclick="solveWashPart('bread', 'wrong2')">🧻 隔著隨身攜帶的衛生紙抓取麵包放進塑膠袋</button>
+              </div>
+            </div>
+
+            <div class="flip-card ${d.fixedSample ? 'picked' : ''}" style="text-align:left; cursor:default;">
+              <strong>🍢 現場二：熟食區試吃活動盤</strong>
+              <p style="font-size:12.5px; color:#475569; margin:6px 0 10px;">試吃盤上擺著切塊熟食，有人直接伸手指捏取。</p>
+              <div class="action-chips" style="flex-direction:column;">
+                <button class="chip-btn" style="width:100%;" onclick="solveWashPart('sample', 'wrong1')">🤏 小心捏取盤子最邊緣獨立的一塊試吃品品嚐</button>
+                <button class="chip-btn" style="width:100%;" onclick="solveWashPart('sample', 'wrong2')">💦 先噴乾洗手液再趁著微濕時快速捏取試吃品</button>
+                <button class="chip-btn" style="width:100%;" onclick="solveWashPart('sample', 'ok')">📍 使用現場提供的乾淨牙籤或獨立分裝杯取用</button>
+              </div>
+            </div>
+          </div>
+          <div id="wash-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.wash) {
+        const fb = document.getElementById('wash-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>風險已移除！「洗」過關</strong><br>買麵包用夾子、試吃用牙籤，避免手部病菌污染。';
+      }
+    }
+
+    function solveWashPart(part, choice) {
+      const fb = document.getElementById('wash-fb');
+      if (choice !== 'ok') {
+        const wText = part === 'bread' ? '洗（徒手碰觸架上無包裝麵包）' : '洗（徒手捏取試吃熟食）';
+        recordWrongAttempt(`wash_${part}_${choice}`, 10, wText);
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>仍有交叉污染風險！</strong><br>雙手常帶金黃色葡萄球菌，請改用夾子或牙籤取用。';
+        return;
+      }
+      addComboBonus(2);
+      if (part === 'bread') gameState.washData.fixedBread = true;
+      if (part === 'sample') gameState.washData.fixedSample = true;
+
+      if (gameState.washData.fixedBread && gameState.washData.fixedSample) {
+        gameState.resolved.wash = true;
+        updateHUD();
+      }
+      renderWashGame(document.getElementById('challenge-body'));
+      if (!gameState.resolved.wash) {
+        const newFb = document.getElementById('wash-fb');
+        newFb.className = 'feedback-banner info';
+        newFb.innerHTML = '<strong>此區已改善完成！</strong><br>請繼續完成另一區的衛生處置即可通過本關。';
+      }
+    }
+
+    /* ================= 機制 2：【鮮】三部曲 ================= */
+    const SHELF_ITEMS_PART1 = [
+      {
+        id: 'veg_345',
+        title: '🥬 A 盒有機青江菜（有機農產品標章）',
+        details: '• 包裝標籤框內印有太陽日 <strong>345</strong>（今日為 12/11）<br>• 盒裝完整無破損、無漏汁、有效日期清楚',
+        shouldBuy: true,
+        errTitle: '這盒青江菜可以買喔！',
+        errDesc: '太陽日 345 為當日包裝且盒裝完整，應放入購物籃。',
+        weakness: '鮮（誤判當日新鮮太陽日商品）'
+      },
+      {
+        id: 'veg_338',
+        title: '🥬 B 盒有機青江菜（有機農產品標章）',
+        details: '• 包裝標籤框內印有太陽日 <strong>338</strong>（今日為 12/11）<br>• 盒蓋完整無破損、標籤品名與產地皆有標示',
+        shouldBuy: false,
+        errTitle: '太陽日較舊不建議買！',
+        errDesc: '338 比 345 早一週包裝，應優先挑數字較大者。',
+        weakness: '鮮（誤選太陽日較舊的生鮮蔬果）'
+      },
+      {
+        id: 'bento_bloated',
+        title: '🍱 照燒雞腿便當（盒裝冷藏餐點）',
+        details: '• 透明<strong>便當封膜明顯異常膨脹鼓起</strong>、盒緣<strong>漏汁</strong><br>• 背面僅貼價格條碼，無完整有效日期標示',
+        shouldBuy: false,
+        errTitle: '封膜鼓脹漏汁不可買！',
+        errDesc: '封膜異常膨脹代表細菌產氣變質，必須直接淘汰。',
+        weakness: '鮮（購買封膜膨脹漏汁的變質便當）'
+      },
+      {
+        id: 'bread_loose',
+        title: '🍞 袋裝奶油餐包（烘焙包裝區）',
+        details: '• 有效日期還在期限內（明日到期）<br>• 但<strong>袋裝封口鬆脫且袋角有破損</strong>，麵包直接接觸外部空氣',
+        shouldBuy: false,
+        errTitle: '封口鬆脫破損不可買！',
+        errDesc: '包裝破損易受潮落塵並遭病菌污染，請勿購買。',
+        weakness: '鮮（購買封口鬆脫破損的包裝麵包）'
+      },
+      {
+        id: 'onigiri_friendly',
+        title: '🍙 超商即期惜食優惠鮭魚飯糰（如友善食光／i珍食）',
+        details: '• 貼有惜食 7 折貼紙，標示<strong>今日 23:00 到期</strong>（現在 18:30）<br>• 封口緊密平整、無破損、無漏汁也未異常膨脹',
+        shouldBuy: true,
+        errTitle: '即期惜食飯糰可選購！',
+        errDesc: '尚未過期且封口完好，買回後當晚吃完即可安心。',
+        weakness: '鮮（誤判未過期且包裝完好的即期惜食鮮食）'
+      },
+      {
+        id: 'peach_can_bulge',
+        title: '🍑 水蜜桃罐頭（常溫罐頭貨架）',
+        details: '• 罐頭<strong>金屬蓋明顯向外膨起（膨罐）</strong>、輕壓會彈動<br>• 標示尚未過期，但外觀已有異常隆起變形',
+        shouldBuy: false,
+        errTitle: '膨罐罐頭絕對不可買！',
+        errDesc: '金屬蓋膨起恐遭肉毒桿菌污染產氣，切勿購買。',
+        weakness: '鮮（購買蓋子膨起的膨罐變質罐頭）'
+      }
+    ];
+
+    /* 台灣五大食品認證標章印章台（可重複蓋章） */
+    const SEAL_CARDS = [
+      {
+        id: 'seal_cas',
+        name: 'CAS 台灣優良農產品標章',
+        shortName: 'CAS 標章',
+        shortTag: '國產農畜初級品',
+        img: ASSETS.cas,
+        quickGuide: '國產新鮮食材與初級加工品'
+      },
+      {
+        id: 'seal_organic',
+        name: '台灣有機農產品標章',
+        shortName: '有機農產品',
+        shortTag: '零農藥化肥驗證',
+        img: ASSETS.organic,
+        quickGuide: '無化學農藥與化肥栽培驗證'
+      },
+      {
+        id: 'seal_meat',
+        name: '屠宰衛生合格標誌',
+        shortName: '屠宰衛生合格',
+        shortTag: '畜禽屠體肉品',
+        img: ASSETS.meat,
+        quickGuide: '經雙重獸醫檢驗合格生鮮肉品'
+      },
+      {
+        id: 'seal_tap',
+        name: '產銷履歷農產品標章（TAP）',
+        shortName: 'TAP 產銷履歷',
+        shortTag: '掃碼查TGAP履歷',
+        img: ASSETS.tap,
+        quickGuide: '掃碼查生產紀錄與第三方驗證'
+      },
+      {
+        id: 'seal_tqf',
+        name: '台灣優良食品 TQF 標章',
+        shortName: 'TQF 標章',
+        shortTag: '加工食品認證',
+        img: ASSETS.tqf,
+        quickGuide: '餅乾飲料罐頭等加工食品認證'
+      }
+    ];
+
+    /* 支援雙標章與單標章並存的真實商品列表 */
+    const CART_TARGETS = [
+      {
+        id: 't_pork',
+        title: '1. 生鮮五花豬肉片',
+        img: ASSETS.pork,
+        clue: '① 畜禽屠體經雙重獸醫屠宰檢驗合格<br>② 國產優良農畜肉品，原料國產可追溯',
+        expectSeals: ['seal_meat', 'seal_cas'],
+        doneNote: '生鮮豬肉必備「屠宰衛生合格」，國產優良肉品常同時貼有「CAS 標章」雙重把關！'
+      },
+      {
+        id: 't_egg',
+        title: '2. 盒裝洗選鮮蛋',
+        img: ASSETS.egg,
+        clue: '① 國產洗選蛋品，符合國產衛生品質規格<br>② 掃 QR Code 查牧場紀錄與第三方驗證',
+        expectSeals: ['seal_cas', 'seal_tap'],
+        doneNote: '盒裝洗選蛋經常同時擁有「CAS（國產品質衛生）」與「TAP 產銷履歷」雙標章！'
+      },
+      {
+        id: 't_veg',
+        title: '3. 有機烤肉蔬菜盤',
+        img: ASSETS.corn,
+        clue: '① 栽培全程零化學農藥、零化肥且無基改<br>② 公開栽培紀錄並通過第三方驗證（TGAP）',
+        expectSeals: ['seal_organic', 'seal_tap'],
+        doneNote: '有機蔬果除了「有機農產品標章」，也常同時通過「TAP 產銷履歷」雙驗證！'
+      },
+      {
+        id: 't_chicken',
+        title: '4. 國產冷凍調味雞腿排',
+        useEmoji: '🍗',
+        clue: '① 採用台灣本土國產雞肉原料並符合優良標準<br>② 經食品加工廠製程衛生安全驗證（原 GMP 升級）',
+        expectSeals: ['seal_cas', 'seal_tqf'],
+        doneNote: '國產冷凍調理肉品同時符合國產原料（CAS）與加工廠衛生安全（TQF）雙認證！'
+      },
+      {
+        id: 't_snack',
+        title: '5. 無糖綠茶與洋芋片',
+        img: ASSETS.tea,
+        clue: '• 一般常溫包裝加工食品（非生鮮農畜產品），通過台灣食品工廠源頭衛生認證',
+        expectSeals: ['seal_tqf'],
+        doneNote: '餅乾、飲料等一般加工食品認明「TQF 標章」即可安心選購！'
+      }
+    ];
+
+    const SEAL_SCENARIOS = [
+      {
+        q: '情境 1：想確定國產冷凍香腸原料是台灣本土豬肉，該認明哪張標章？',
+        answer: 'seal_cas'
+      },
+      {
+        q: '情境 2：媽媽交代買完全沒用化學農藥與化肥的紅蘿蔔，該找哪個標章？',
+        answer: 'seal_organic'
+      },
+      {
+        q: '情境 3：買常溫保久乳與餅乾時，想確認通過台灣衛生認證，該認明哪張標章？',
+        answer: 'seal_tqf'
+      },
+      {
+        q: '情境 4：豬皮上蓋著紅色圓形印章，代表通過獸醫屠宰檢驗，這是哪個標誌？',
+        answer: 'seal_meat'
+      }
+    ];
+
+    function isFreshPart1Done() {
+      const d = gameState.freshData;
+      const allItemsCorrect = SHELF_ITEMS_PART1.every(it => (d.decisions[it.id] === 'buy') === it.shouldBuy);
+      return allItemsCorrect && d.friendlyChoice === 'eat_tonight';
+    }
+
+    function isTargetCompleted(ct) {
+      const matchedList = gameState.freshData.matchedSeals[ct.id] || [];
+      return matchedList.length === ct.expectSeals.length;
+    }
+
+    function renderFreshGame(body) {
+      const d = gameState.freshData;
+      const part1Done = isFreshPart1Done();
+      const completedTargetsCount = CART_TARGETS.filter(isTargetCompleted).length;
+      const part2MatchedAll = completedTargetsCount === CART_TARGETS.length;
+      const part2Done = part2MatchedAll && d.sealQuizDone;
+      const part3Done = d.sentToGroup && d.guavaScanned && d.iqQuizDone;
+
+      const navHtml = `
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="chip-btn" style="padding:6px 11px; font-size:12px; ${d.phase===1 ? 'background:#FEF3C7;border-color:#F59E0B;' : ''}" onclick="switchFreshPhase(1)">
+            ${part1Done ? '✅' : '1️⃣'} 第一部分：太陽日與即期惜食驗貨
+          </button>
+          <button class="chip-btn" style="padding:6px 11px; font-size:12px; ${d.phase===2 ? 'background:#FEF3C7;border-color:#F59E0B;' : ''}"
+                  ${!part1Done ? 'disabled' : ''}
+                  onclick="switchFreshPhase(2)">
+            ${part2Done ? '✅' : '2️⃣'} 第二部分：五大標章認證挑戰站
+          </button>
+          <button class="chip-btn" style="padding:6px 11px; font-size:12px; ${d.phase===3 ? 'background:#FEF3C7;border-color:#F59E0B;' : ''}"
+                  ${!part2Done ? 'disabled' : ''}
+                  onclick="switchFreshPhase(3)">
+            ${part3Done ? '✅' : '3️⃣'} 第三部分：手機掃碼查詢（TAP 與一Q）
+          </button>
+        </div>
+      `;
+
+      /* ---------- 第一部分：太陽日與即期惜食驗貨 ---------- */
+      if (d.phase === 1) {
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">🥬 疑點採證：太陽日與超商即期惜食驗貨 <span class="tag-principle">食安五要：鮮</span></div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          ${navHtml}
+
+          <div class="julian-ruler">
+            <div class="julian-sample-wrap" onclick="openModal('modal-solarday-zoom')" title="點擊放大檢視太陽日範例圖">
+              <img class="julian-sample-img" src="${SOLAR_DAY_IMG}" alt="太陽日標示範例圖" />
+              <div class="julian-sample-cap">🔍 點擊放大看太陽日範例（74）</div>
+            </div>
+            <div class="julian-text-col">
+              <strong>📅 生鮮包裝「太陽日（1～365）」判讀：</strong>1/1 為 1、12/31 為 365。<strong>數字越接近當天代表越晚包裝上架、愈新鮮！</strong>
+              <div class="julian-bar">
+                <span>1/1 = 001</span>
+                <span>➡️ 12/04 = <strong>338</strong>（7天前）</span>
+                <span style="color:#059669; background:#D1FAE5; padding:2px 8px; border-radius:6px;">📍 今日 12/11 = <strong>345</strong>（最新鮮）</span>
+                <span>12/31 = 365</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="subgame-panel">
+            <div class="step-title">任務 1：逐一比對架上 6 件商品的太陽日、效期與包裝完整性</div>
+            <div class="grid-2">
+              ${SHELF_ITEMS_PART1.map(item => {
+                const dec = d.decisions[item.id];
+                const cardCls = dec === 'buy' ? 'decided-buy' : (dec === 'reject' ? 'decided-reject' : '');
+                return `
+                  <div class="inspect-card ${cardCls}">
+                    <div>
+                      <strong style="font-size:13.5px;">${item.title}</strong>
+                      <div class="label-box">${item.details}</div>
+                    </div>
+                    <div class="btn-row-2">
+                      <button class="btn-buy ${dec === 'buy' ? 'active' : ''}" onclick="decideShelfItem('${item.id}', 'buy')">🛒 放入購物籃</button>
+                      <button class="btn-reject ${dec === 'reject' ? 'active' : ''}" onclick="decideShelfItem('${item.id}', 'reject')">🚫 剔除不買</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${d.decisions['onigiri_friendly'] === 'buy' ? `
+              <div style="background:#FFFBEB; border:2px solid #F59E0B; border-radius:12px; padding:12px; margin-top:6px;">
+                <div class="step-title" style="color:#B45309;">任務 2：購買超商即期惜食優惠（如友善食光／i珍食）飯糰後，該如何處理？</div>
+                <div class="action-chips" style="flex-direction:column;">
+                  <button class="chip-btn" style="width:100%;" onclick="chooseFriendlyAction('room_tomorrow')">👜 先放在餐桌陰涼處等明天早上帶去學校當早餐</button>
+                  <button class="chip-btn" style="width:100%; ${d.friendlyChoice==='eat_tonight' ? 'background:#ECFDF5;border-color:#10B981;color:#065F46;' : ''}" onclick="chooseFriendlyAction('eat_tonight')">🍽️ 趁著尚未超過有效期限在今晚盡快食用完畢</button>
+                  <button class="chip-btn" style="width:100%;" onclick="chooseFriendlyAction('buy_more_room')">🌡️ 趁特價多買幾個放室溫分兩天慢慢當點心吃</button>
+                </div>
+              </div>
+            ` : `
+              <div style="background:#F1F5F9; border:1.5px dashed #94A3B8; border-radius:10px; padding:9px 12px; font-size:12.5px; color:#475569; font-weight:700;">
+                💡 提示：將「超商即期惜食優惠（如友善食光／i珍食）鮭魚飯糰」放入購物籃後，將出現後續保存處置任務。
+              </div>
+            `}
+
+            <div id="fresh-fb" class="feedback-banner"></div>
+            ${part1Done ? `
+              <div style="text-align:right;">
+                <button class="btn-next-step" onclick="switchFreshPhase(2)">➡️ 前往第二部分：五大食品認證標章挑戰站</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        if (part1Done) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner success';
+          fb.innerHTML = '<strong>驗貨與處置全數過關！</strong><br>已挑出新鮮蔬果並淘汰破損品，請進入下一部分。';
+        }
+      }
+
+      /* ---------- 第二部分：五大食品認證標章挑戰站（支援雙標章蓋章） ---------- */
+      else if (d.phase === 2) {
+        const hasSelected = Boolean(d.selectedSealId);
+        const curScenario = SEAL_SCENARIOS[d.scenarioStep];
+
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">🏅 第二部分：台灣五大食品認證標章挑戰站 <span class="tag-principle">食安五要：鮮</span></div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          ${navHtml}
+
+          <div class="subgame-panel">
+            <div class="step-title">
+              關卡 A｜五大標章實戰蓋章台（${completedTargetsCount} / 5 項商品完成）：為商品蓋上對應的單標章或雙標章！
+            </div>
+
+            <div class="dual-seal-tip">
+              💡 <strong>賣場實戰小知識：</strong>真實商品常常會<strong>「同時出現兩種認證標章」</strong>雙重把關（例如生鮮豬肉同時有「屠宰衛生合格＋CAS」）。上方五大標章印章<strong>可重複點擊或拖曳使用</strong>，不會消失喔！
+            </div>
+
+            <!-- 上方五大標章印章台（可重複使用） -->
+            <div class="seal-card-pool">
+              ${SEAL_CARDS.map(sc => {
+                const isSel = d.selectedSealId === sc.id;
+                return `
+                  <div class="seal-drag-card ${isSel ? 'selected-card' : ''}"
+                       draggable="true"
+                       ondragstart="onDragSealStart(event, '${sc.id}')"
+                       ondragend="onDragSealEnd(event)"
+                       onclick="selectSealCard('${sc.id}')">
+                    <img src="${sc.img}" alt="${sc.name}" style="width:48px; height:48px; object-fit:contain;" />
+                    <strong style="color:#0F172A; font-size:12.5px; line-height:1.3;">${sc.shortName}</strong>
+                    <span class="seal-badge-tag">${sc.shortTag}</span>
+                    ${isSel
+                      ? '<span style="background:#0284C7;color:#fff;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:800;">已選印章・點下方蓋章</span>'
+                      : '<span style="font-size:11px;color:#0369A1;font-weight:700;">可重複點擊或拖曳</span>'}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 下方 5 項商品（4 項雙標章 + 1 項單標章） -->
+            <div class="quest-grid">
+              ${CART_TARGETS.map(ct => {
+                const matchedList = d.matchedSeals[ct.id] || [];
+                const totalNeeded = ct.expectSeals.length;
+                const done = matchedList.length === totalNeeded;
+                const remainingCount = totalNeeded - matchedList.length;
+                const badgeText = totalNeeded === 2
+                  ? (done ? '✅ 雙標章完成 (2/2)' : `雙標章 (${matchedList.length}/2)`)
+                  : (done ? '✅ 單標章完成 (1/1)' : `單標章 (${matchedList.length}/1)`);
+
+                let slotsHtml = '';
+                matchedList.forEach(sId => {
+                  const mObj = SEAL_CARDS.find(x => x.id === sId);
+                  if (mObj) {
+                    slotsHtml += `
+                      <div class="matched-pill">
+                        <img src="${mObj.img}" alt="${mObj.name}" style="width:26px; height:26px; object-fit:contain; flex-shrink:0;" />
+                        <div>✅ <strong>${mObj.shortName}</strong></div>
+                      </div>
+                    `;
+                  }
+                });
+                for (let i = 0; i < remainingCount; i++) {
+                  const slotIdx = matchedList.length + i + 1;
+                  slotsHtml += `
+                    <div class="empty-seal-slot" style="color:${hasSelected ? '#0369A1' : '#64748B'}; border:1.5px dashed ${hasSelected ? '#0284C7' : '#CBD5E1'}; background:${hasSelected ? '#FFFFFF' : '#F8FAFC'};">
+                      ${hasSelected ? `👆 點擊蓋上第 ${slotIdx} 個標章` : `⬇️ 待蓋第 ${slotIdx} 個標章（點擊或拖曳）`}
+                    </div>
+                  `;
+                }
+
+                return `
+                  <div class="cart-target-card ${done ? 'matched' : (hasSelected ? 'awaiting-drop' : '')}"
+                       ondragover="event.preventDefault(); if(!${done}) this.classList.add('drag-over');"
+                       ondragleave="this.classList.remove('drag-over');"
+                       ondrop="onDropSealToTarget(event, '${ct.id}')"
+                       onclick="clickTargetToMatch('${ct.id}')">
+                    <div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+                        <div style="display:flex; align-items:center; gap:7px;">
+                          ${ct.useEmoji
+                            ? `<div style="width:38px;height:38px;border-radius:8px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${ct.useEmoji}</div>`
+                            : `<img src="${ct.img}" alt="${ct.title}" style="width:38px; height:38px; object-fit:contain; background:#F8FAFC; border-radius:8px; padding:2px; flex-shrink:0;" />`
+                          }
+                          <strong style="font-size:12.5px; color:#0F172A; line-height:1.3;">${ct.title}</strong>
+                        </div>
+                        <span style="background:${done ? '#D1FAE5' : (totalNeeded === 2 ? '#DBEAFE' : '#FEF3C7')}; color:${done ? '#065F46' : (totalNeeded === 2 ? '#1D4ED8' : '#92400E')}; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:900; white-space:nowrap;">
+                          ${badgeText}
+                        </span>
+                      </div>
+                      <div style="font-size:11.5px; color:#475569; line-height:1.45; background:#F8FAFC; padding:6px 8px; border-radius:8px;">
+                        ${ct.clue}
+                      </div>
+                    </div>
+                    <div class="seal-slot-row">
+                      ${slotsHtml}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${part2MatchedAll && !d.sealQuizDone ? `
+              <div class="scenario-box">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                  <div class="step-title" style="color:#B45309; margin:0;">關卡 B｜採買情境快問快答（第 ${d.scenarioStep + 1} / ${SEAL_SCENARIOS.length} 題）：選出正確標章！</div>
+                  <div class="scenario-progress-dots">
+                    ${SEAL_SCENARIOS.map((_, idx) => `
+                      <span class="s-dot ${idx < d.scenarioStep ? 'done' : (idx === d.scenarioStep ? 'active' : '')}">
+                        ${idx < d.scenarioStep ? '✔' : (idx + 1)}
+                      </span>
+                    `).join('')}
+                  </div>
+                </div>
+                <div style="background:#FFFFFF; border-radius:10px; padding:10px 12px; font-size:14px; font-weight:800; color:#1E293B; line-height:1.55; border:1.5px solid #FCD34D;">
+                  ${curScenario.q}
+                </div>
+                <div class="scenario-option-grid">
+                  ${SEAL_CARDS.map(sc => `
+                    <button type="button" class="scenario-seal-btn" onclick="answerSealScenario('${sc.id}')">
+                      <img src="${sc.img}" alt="${sc.name}" style="width:44px; height:44px; object-fit:contain;" />
+                      <strong style="font-size:12px; color:#0F172A;">${sc.shortName}</strong>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div id="fresh-fb" class="feedback-banner"></div>
+            ${part2Done ? `
+              <div style="text-align:right;">
+                <button class="btn-next-step" onclick="switchFreshPhase(3)">➡️ 前往第三部分：手機掃碼查詢（TAP 與一Q）</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        if (part2Done) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner success';
+          fb.innerHTML = '<strong>五大標章與雙標章挑戰全數通關！</strong><br>已掌握單標章與雙標章並存概念，請進入第三部分掃碼查詢。';
+        }
+      }
+
+      /* ---------- 第三部分：手機掃碼查詢（TAP 洗選蛋 + 芭樂一Q 條碼實作） ---------- */
+      else if (d.phase === 3) {
+        const eggTaskDone = d.sentToGroup;
+        const activeScreenMode = d.guavaScanned ? 'guava' : (d.eggScanned ? 'egg' : 'none');
+
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">📱 第三部分：拿出手機刷一波！（掃碼比較 TAP 與一Q） <span class="tag-principle">食安五要：鮮</span></div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          ${navHtml}
+
+          <div class="subgame-panel">
+            <div class="scan-stage-grid">
+              <!-- 左側：手機相機框 + 兩個掃描目標 -->
+              <div class="scan-desk">
+                <div style="width:100%;">
+                  <div class="step-title" style="font-size:13.5px; margin-bottom:6px;">點擊或拖曳「手機相機框」對準商品條碼掃描</div>
+                  <div class="draggable-phone ${d.phoneSelected ? 'selected-phone' : ''}"
+                       draggable="true"
+                       ondragstart="event.dataTransfer.setData('text/plain', 'phone_scanner')"
+                       onclick="toggleSelectPhone()">
+                    <img src="${ASSETS.scan}" alt="掃描用手機" style="width:46px; height:46px; object-fit:contain;" />
+                    <div style="text-align:left; font-size:12px; line-height:1.4;">
+                      <strong style="color:#0369A1;">📲 掃描用手機相機框 ${d.phoneSelected ? '（已選取）' : ''}</strong><br>
+                      <span style="color:#334155; font-weight:700;">點擊或拖曳放入下方商品條碼掃描</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 掃描目標 1：盒裝洗選蛋 TAP 碼 -->
+                <div class="qr-drop-zone ${d.eggScanned ? 'scanned' : ''}"
+                     ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                     ondragleave="this.classList.remove('drag-over');"
+                     ondrop="onDropPhoneToTarget(event, 'egg')"
+                     onclick="scanTargetItem('egg')">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+                    <img src="${ASSETS.egg}" alt="盒裝洗選蛋" style="width:50px; height:50px; object-fit:contain;" />
+                    <img src="${ASSETS.eggtag}" alt="洗選蛋TAP產銷履歷標籤" style="width:50px; height:50px; object-fit:contain;" />
+                  </div>
+                  <div style="font-size:12px; font-weight:900; margin-top:5px; color:${d.eggScanned ? '#065F46' : '#B45309'};">
+                    ${d.eggScanned ? '✅ 任務 1：已掃描【洗選蛋 TAP 碼】' : '🎯 任務 1：點擊或拖曳手機掃描【洗選蛋 TAP 碼】'}
+                  </div>
+                </div>
+
+                <!-- 掃描目標 2：袋裝芭樂一Q 條碼 -->
+                <div class="qr-drop-zone ${!eggTaskDone ? 'locked' : (d.guavaScanned ? 'scanned' : '')}"
+                     ondragover="event.preventDefault(); if(${eggTaskDone}) this.classList.add('drag-over');"
+                     ondragleave="this.classList.remove('drag-over');"
+                     ondrop="onDropPhoneToTarget(event, 'guava')"
+                     onclick="scanTargetItem('guava')">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+                    <img src="${ASSETS.guava}" alt="芭樂" style="width:50px; height:50px; object-fit:contain;" />
+                    <img src="${ASSETS.qrcode}" alt="生產追溯條碼一Q" style="width:50px; height:50px; object-fit:contain;" />
+                  </div>
+                  <div style="font-size:12px; font-weight:900; margin-top:5px; color:${d.guavaScanned ? '#065F46' : (eggTaskDone ? '#B45309' : '#64748B')};">
+                    ${!eggTaskDone ? '🔒 任務 2：完成洗選蛋回報後解鎖【芭樂一Q 條碼】' : (d.guavaScanned ? '✅ 任務 2：已掃描【芭樂一Q 條碼】' : '🎯 任務 2：點擊或拖曳手機掃描【芭樂一Q 條碼】')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右側：手機查詢畫面 -->
+              <div class="phone-screen-frame">
+                <div style="font-size:12px; font-weight:800; color:#38BDF8; text-align:center;">
+                  📱 手機查詢畫面｜${activeScreenMode === 'guava' ? '台灣農產品生產追溯系統（一Q）' : '產銷履歷農產品資訊網（TAP）'}
+                </div>
+
+                ${activeScreenMode === 'none' ? `
+                  <div style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; color:#94A3B8; font-size:13px; line-height:1.6;">
+                    尚未掃描條碼。<br>請點擊或拖曳左側「手機相機框」到【洗選蛋 TAP 碼】進行掃描！
+                  </div>
+                ` : activeScreenMode === 'egg' ? `
+                  <div class="web-portal-box">
+                    <div class="web-portal-banner-wrap" onclick="openModal('modal-web-zoom')" title="點擊放大檢視完整網頁畫面">
+                      <img class="web-portal-banner" src="${ASSETS.web}" alt="產銷履歷農產品資訊網" />
+                      <div style="font-size:11px; font-weight:800; color:#0284C7; margin-top:3px;">🔍 點擊圖片可放大檢視完整網頁資訊</div>
+                    </div>
+                    <div style="font-weight:900; color:#0369A1; margin-bottom:4px;">📋 查詢結果：TAP 產銷履歷洗選鮮蛋（符合 TGAP 規範）</div>
+                    <div class="web-data-row">
+                      <span><strong>經營業者／農場：</strong>芳苑陽光牧場（生產者：王大明）</span>
+                    </div>
+                    <div class="web-data-row">
+                      <span><strong>生產產地：</strong>📌 <strong>彰化縣</strong> 芳苑鄉</span>
+                    </div>
+                    <div class="web-data-row" style="border-bottom:none;">
+                      <span><strong>第三方驗證機構：</strong>🛡️ <strong>中央畜產會</strong></span>
+                    </div>
+                  </div>
+
+                  <div style="background:#8CABD9; border-radius:12px; padding:10px; color:#0F172A; font-size:12.5px;">
+                    <div style="font-weight:900; margin-bottom:5px;">💬 點擊或拖曳放入正確資訊標籤至下方對話空格：</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; background:rgba(255,255,255,0.72); padding:6px 8px; border-radius:9px;">
+                      <span class="drag-tag-chip ${d.filledCounty ? 'used' : (d.selectedWebTag==='county_ok' ? 'selected-chip' : '')}"
+                            draggable="true"
+                            ondragstart="event.dataTransfer.setData('text/plain', 'county_ok')"
+                            onclick="selectWebTag('county_ok')">📌 彰化縣</span>
+                      <span class="drag-tag-chip ${d.selectedWebTag==='county_fake1' ? 'selected-chip' : ''}"
+                            draggable="true"
+                            ondragstart="event.dataTransfer.setData('text/plain', 'county_fake1')"
+                            onclick="selectWebTag('county_fake1')">📌 雲林縣</span>
+                      <span class="drag-tag-chip ${d.selectedWebTag==='county_fake2' ? 'selected-chip' : ''}"
+                            draggable="true"
+                            ondragstart="event.dataTransfer.setData('text/plain', 'county_fake2')"
+                            onclick="selectWebTag('county_fake2')">📌 屏東縣</span>
+                      <span class="drag-tag-chip ${d.filledVerifier ? 'used' : (d.selectedWebTag==='verifier_ok' ? 'selected-chip' : '')}"
+                            draggable="true"
+                            ondragstart="event.dataTransfer.setData('text/plain', 'verifier_ok')"
+                            onclick="selectWebTag('verifier_ok')">🛡️ 中央畜產會</span>
+                      <span class="drag-tag-chip ${d.selectedWebTag==='verifier_fake1' ? 'selected-chip' : ''}"
+                            draggable="true"
+                            ondragstart="event.dataTransfer.setData('text/plain', 'verifier_fake1')"
+                            onclick="selectWebTag('verifier_fake1')">🛡️ 全國認證基金會</span>
+                      <span class="drag-tag-chip ${d.selectedWebTag==='verifier_fake2' ? 'selected-chip' : ''}"
+                            draggable="true"
+                            ondragstart="event.dataTransfer.setData('text/plain', 'verifier_fake2')"
+                            onclick="selectWebTag('verifier_fake2')">🛡️ 生產者自行登錄</span>
+                    </div>
+                    <div style="background:#8DE055; padding:8px 10px; border-radius:10px; font-weight:800; line-height:1.9;">
+                      你回覆：這盒蛋產地是
+                      <span class="line-blank-slot ${d.filledCounty ? 'filled' : ''}"
+                            ondragover="event.preventDefault()"
+                            ondrop="onDropWebTag(event, 'county')"
+                            onclick="clickBlankSlot('county')">
+                        ${d.filledCounty ? '✅ 彰化縣' : '點擊或拖曳放入'}
+                      </span>
+                      ，第三方驗證機構是
+                      <span class="line-blank-slot ${d.filledVerifier ? 'filled' : ''}"
+                            ondragover="event.preventDefault()"
+                            ondrop="onDropWebTag(event, 'verifier')"
+                            onclick="clickBlankSlot('verifier')">
+                        ${d.filledVerifier ? '✅ 中央畜產會' : '點擊或拖曳放入'}
+                      </span>
+                      ！
+                    </div>
+                    ${d.filledCounty && d.filledVerifier && !d.sentToGroup ? `
+                      <div style="text-align:right; margin-top:7px;">
+                        <button class="btn-checkout" style="padding:7px 15px; font-size:13px;" onclick="sendLineReport()">📤 發送洗選蛋履歷並掃描芭樂一Q</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : `
+                  <!-- 芭樂一Q 查詢畫面與選擇題 -->
+                  <div class="web-portal-box">
+                    <div style="background:#FEF3C7; border:1.5px solid #F59E0B; border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+                      <strong style="color:#B45309; font-size:13px;">📋 查詢結果：台灣農產品生產追溯條碼（一Q）</strong>
+                    </div>
+                    <div class="web-data-row">
+                      <span><strong>品項與產地：</strong>袋裝珍珠芭樂（高雄市燕巢區）</span>
+                    </div>
+                    <div class="web-data-row">
+                      <span><strong>生產者：</strong>燕巢林阿伯果園</span>
+                    </div>
+                    <div class="web-data-row" style="background:#FFFBEB;">
+                      <span><strong>資料登錄方式：</strong>⚠️ <strong>農民自行上網登錄</strong></span>
+                    </div>
+                    <div class="web-data-row" style="border-bottom:none; background:#FEF2F2;">
+                      <span><strong>第三方驗證機構：</strong>❌ <strong>無第三方驗證機構實地稽核</strong></span>
+                    </div>
+                  </div>
+
+                  <div style="background:#F8FAFC; border-radius:12px; padding:10px; color:#0F172A;">
+                    <div style="font-weight:900; font-size:13px; color:#0369A1; margin-bottom:7px;">
+                      🧐 對照剛才掃描的「洗選蛋 TAP」與現在的「芭樂一Q」，兩者最大的差異是什麼？
+                    </div>
+                    <div class="action-chips" style="flex-direction:column;">
+                      <button class="chip-btn" style="width:100%;" onclick="answerIqQuiz('wrong1')">📋 兩者都由農民自行上網登錄沒有驗證機構把關</button>
+                      <button class="chip-btn" style="width:100%; ${d.iqQuizDone ? 'background:#ECFDF5;border-color:#10B981;color:#065F46;' : ''}" onclick="answerIqQuiz('ok')">🔍 一Q為農民自行登錄而TAP另有第三方實地驗證</button>
+                      <button class="chip-btn" style="width:100%;" onclick="answerIqQuiz('wrong2')">🏷️ 兩者都經過中央畜產會抽驗並貼有綠色有機標章</button>
+                    </div>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <div id="fresh-fb" class="feedback-banner"></div>
+          </div>
+        `;
+        if (gameState.resolved.fresh) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner success';
+          fb.innerHTML = '<strong>「鮮」原則全數通關！</strong><br>已掌握日期、五大標章與掃碼追溯，保障食材新鮮。';
+        }
+      }
+    }
+
+    function switchFreshPhase(p) {
+      gameState.freshData.phase = p;
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    /* 第一部分互動函式 */
+    function decideShelfItem(itemId, action) {
+      const item = SHELF_ITEMS_PART1.find(x => x.id === itemId);
+      const isRight = (action === 'buy') === item.shouldBuy;
+      gameState.freshData.decisions[itemId] = action;
+      renderFreshGame(document.getElementById('challenge-body'));
+
+      const fb = document.getElementById('fresh-fb');
+      if (!isRight) {
+        recordWrongAttempt(`fresh_item_${itemId}_${action}`, 10, item.weakness);
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = `<strong>${item.errTitle}</strong><br>${item.errDesc}`;
+      } else {
+        addComboBonus(2);
+        if (!isFreshPart1Done()) {
+          fb.className = 'feedback-banner info';
+          fb.innerHTML = '<strong>選購判斷正確！</strong><br>請繼續核對其餘架上商品的日期與包裝完整性。';
+        }
+      }
+    }
+
+    function chooseFriendlyAction(choice) {
+      if (choice !== 'eat_tonight') {
+        recordWrongAttempt(`fresh_friendly_${choice}`, 10, '鮮（即期惜食鮮食置於室溫未當晚吃完）');
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>保存方式錯誤！</strong><br>置於 7°C～60°C 室溫易滋生細菌，即期品應當晚吃完。';
+        return;
+      }
+      addComboBonus(2);
+      gameState.freshData.friendlyChoice = choice;
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    /* 第二部分：五大標章實戰蓋章台（支援雙標章與單標章） */
+    function onDragSealStart(e, sealId) {
+      e.dataTransfer.setData('text/plain', sealId);
+      gameState.freshData.selectedSealId = sealId;
+      e.currentTarget.classList.add('dragging');
+    }
+
+    function onDragSealEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+    }
+
+    function selectSealCard(sealId) {
+      gameState.freshData.selectedSealId = (gameState.freshData.selectedSealId === sealId) ? null : sealId;
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    function onDropSealToTarget(e, targetId) {
+      e.preventDefault();
+      const sealId = e.dataTransfer.getData('text/plain') || gameState.freshData.selectedSealId;
+      if (sealId) evaluateSealMatch(sealId, targetId);
+    }
+
+    function clickTargetToMatch(targetId) {
+      const target = CART_TARGETS.find(x => x.id === targetId);
+      if (isTargetCompleted(target)) return;
+      const sealId = gameState.freshData.selectedSealId;
+      if (!sealId) {
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>請先選取或拖曳上方印章</strong><br>點擊或拖曳上方五大標章印章，為商品蓋上對應標章（可重複使用）。';
+        return;
+      }
+      evaluateSealMatch(sealId, targetId);
+    }
+
+    function evaluateSealMatch(sealId, targetId) {
+      const target = CART_TARGETS.find(x => x.id === targetId);
+      if (!target || isTargetCompleted(target)) return;
+
+      const currentList = gameState.freshData.matchedSeals[targetId] || [];
+      const sealObj = SEAL_CARDS.find(x => x.id === sealId);
+
+      // 若已蓋過同一枚標章，溫馨提醒且不扣分
+      if (currentList.includes(sealId)) {
+        gameState.freshData.selectedSealId = null;
+        renderFreshGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = `<strong>這項商品已蓋過【${sealObj.shortName}】囉！</strong><br>請挑選另一枚對應的認證標章完成雙標章配對。`;
+        return;
+      }
+
+      if (!target.expectSeals.includes(sealId)) {
+        recordWrongAttempt(`fresh_seal_${targetId}_${sealId}`, 10, '鮮（台灣五大食品認證標章配對錯誤）');
+        gameState.freshData.selectedSealId = null;
+        renderFreshGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = `<strong>【${sealObj.shortName}】不適合這項商品喔！</strong><br>請對照商品卡上的認證條件，重新挑選正確標章蓋章。`;
+        return;
+      }
+
+      addComboBonus(2);
+      gameState.freshData.matchedSeals[targetId] = [...currentList, sealId];
+      gameState.freshData.selectedSealId = null;
+      renderFreshGame(document.getElementById('challenge-body'));
+
+      const updatedList = gameState.freshData.matchedSeals[targetId];
+      const completedAll = CART_TARGETS.every(isTargetCompleted);
+      const fb = document.getElementById('fresh-fb');
+
+      if (completedAll) {
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>五項商品標章全數蓋章完成！</strong><br>請繼續完成下方四題情境快問快答即可過關。';
+      } else if (updatedList.length === target.expectSeals.length) {
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = `<strong>此項商品標章完成！</strong><br>${target.doneNote}`;
+      } else {
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = `<strong>蓋章正確（${updatedList.length} / ${target.expectSeals.length}）！</strong><br>已蓋上【${sealObj.shortName}】，這項商品還有第 2 個認證標章，請繼續蓋章！`;
+      }
+    }
+
+    function answerSealScenario(chosenSealId) {
+      const d = gameState.freshData;
+      const curScenario = SEAL_SCENARIOS[d.scenarioStep];
+
+      if (chosenSealId !== curScenario.answer) {
+        recordWrongAttempt(`fresh_scen_${d.scenarioStep}_${chosenSealId}`, 10, '鮮（五大食品認證標章採買情境誤判）');
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>標章判斷有誤！</strong><br>請依題目中的食材類型與驗證特色，重選正確標章。';
+        return;
+      }
+
+      addComboBonus(3);
+      if (d.scenarioStep + 1 < SEAL_SCENARIOS.length) {
+        d.scenarioStep += 1;
+        renderFreshGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>答對了！判斷精準</strong><br>已認明正確認證標章，請繼續挑戰下一題情境題。';
+      } else {
+        d.sealQuizDone = true;
+        renderFreshGame(document.getElementById('challenge-body'));
+      }
+    }
+
+    /* 第三部分：手機掃碼（TAP 洗選蛋 + 芭樂一Q 條碼實作） */
+    function toggleSelectPhone() {
+      gameState.freshData.phoneSelected = !gameState.freshData.phoneSelected;
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    function onDropPhoneToTarget(e, targetType) {
+      e.preventDefault();
+      scanTargetItem(targetType);
+    }
+
+    function scanTargetItem(targetType) {
+      const d = gameState.freshData;
+      if (targetType === 'egg') {
+        d.phoneSelected = false;
+        d.eggScanned = true;
+        renderFreshGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>「嗶！」洗選蛋掃碼成功</strong><br>請對照查詢畫面，點擊或拖曳標籤填入產地與機構。';
+      } else if (targetType === 'guava') {
+        if (!d.sentToGroup) {
+          const fb = document.getElementById('fresh-fb');
+          fb.className = 'feedback-banner info';
+          fb.innerHTML = '<strong>請先完成洗選蛋查詢！</strong><br>先掃描並回報洗選蛋履歷，即可解鎖掃描芭樂一Q。';
+          return;
+        }
+        d.phoneSelected = false;
+        d.guavaScanned = true;
+        renderFreshGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>「嗶！」芭樂一Q掃碼成功</strong><br>請看手機查詢畫面，選出「一Q」與「TAP」的差異。';
+      }
+    }
+
+    function selectWebTag(tagKey) {
+      if (tagKey === 'county_ok' && gameState.freshData.filledCounty) return;
+      if (tagKey === 'verifier_ok' && gameState.freshData.filledVerifier) return;
+      gameState.freshData.selectedWebTag = (gameState.freshData.selectedWebTag === tagKey) ? null : tagKey;
+      renderFreshGame(document.getElementById('challenge-body'));
+      const fb = document.getElementById('fresh-fb');
+      fb.className = 'feedback-banner info';
+      fb.innerHTML = '<strong>已選取資料標籤</strong><br>請點擊或拖曳標籤放入綠色對話框的對應空格。';
+    }
+
+    function onDropWebTag(e, slotType) {
+      e.preventDefault();
+      const tagKey = e.dataTransfer.getData('text/plain') || gameState.freshData.selectedWebTag;
+      if (tagKey) applyWebTagToSlot(tagKey, slotType);
+    }
+
+    function clickBlankSlot(slotType) {
+      const tagKey = gameState.freshData.selectedWebTag;
+      if (!tagKey) {
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>請先選取上方標籤</strong><br>從標籤庫點選正確資訊後，再點擊或拖曳放入空格。';
+        return;
+      }
+      applyWebTagToSlot(tagKey, slotType);
+    }
+
+    function applyWebTagToSlot(tagKey, slotType) {
+      if (slotType === 'county') {
+        if (tagKey === 'county_ok') {
+          addComboBonus(2);
+          gameState.freshData.filledCounty = true;
+          gameState.freshData.selectedWebTag = null;
+          renderFreshGame(document.getElementById('challenge-body'));
+          return;
+        } else if (tagKey.startsWith('county_fake')) {
+          recordWrongAttempt(`fresh_web_${tagKey}`, 10, '鮮（產銷履歷產地縣市判讀錯誤）');
+          gameState.freshData.selectedWebTag = null;
+          renderFreshGame(document.getElementById('challenge-body'));
+          const newFb = document.getElementById('fresh-fb');
+          newFb.className = 'feedback-banner error';
+          newFb.innerHTML = '<strong>產地縣市看錯囉！</strong><br>請核對上方產銷履歷網頁顯示的生產縣市再填入。';
+          return;
+        }
+      }
+
+      if (slotType === 'verifier') {
+        if (tagKey === 'verifier_ok') {
+          addComboBonus(2);
+          gameState.freshData.filledVerifier = true;
+          gameState.freshData.selectedWebTag = null;
+          renderFreshGame(document.getElementById('challenge-body'));
+          return;
+        } else if (tagKey.startsWith('verifier_fake')) {
+          recordWrongAttempt(`fresh_web_${tagKey}`, 10, '鮮（TAP第三方驗證機構判讀錯誤）');
+          gameState.freshData.selectedWebTag = null;
+          renderFreshGame(document.getElementById('challenge-body'));
+          const newFb = document.getElementById('fresh-fb');
+          newFb.className = 'feedback-banner error';
+          newFb.innerHTML = '<strong>驗證機構選錯囉！</strong><br>請核對上方網頁顯示的第三方驗證機構名稱再填入。';
+          return;
+        }
+      }
+
+      recordWrongAttempt(`fresh_web_slot_${slotType}_${tagKey}`, 10, '鮮（產銷履歷資料欄位對應錯誤）');
+      gameState.freshData.selectedWebTag = null;
+      renderFreshGame(document.getElementById('challenge-body'));
+      const newFb = document.getElementById('fresh-fb');
+      newFb.className = 'feedback-banner error';
+      newFb.innerHTML = '<strong>欄位放錯位置囉！</strong><br>縣市請放入產地空格，驗證機構請放入機構空格。';
+    }
+
+    function sendLineReport() {
+      addComboBonus(2);
+      gameState.freshData.sentToGroup = true;
+      renderFreshGame(document.getElementById('challenge-body'));
+      const fb = document.getElementById('fresh-fb');
+      fb.className = 'feedback-banner info';
+      fb.innerHTML = '<strong>已回報洗選蛋履歷！</strong><br>接著請點擊或拖曳手機相機框掃描芭樂的一Q條碼。';
+    }
+
+    function answerIqQuiz(choice) {
+      if (choice !== 'ok') {
+        recordWrongAttempt(`fresh_iq_${choice}`, 10, '鮮（混淆生產追溯條碼一Q與TAP產銷履歷差異）');
+        const fb = document.getElementById('fresh-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>混淆一Q與TAP差異囉！</strong><br>一Q僅農民自行登錄，TAP則有第三方機構實地驗證。';
+        return;
+      }
+      addComboBonus(2);
+      gameState.freshData.iqQuizDone = true;
+      gameState.resolved.fresh = true;
+      updateHUD();
+      renderFreshGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 機制 3：【分】生熟食雙袋分裝台（同時支援拖曳與點擊） ================= */
+    const BAG_ITEMS = [
+      { id: 'raw_pork', label: '🥩 滲出血水的生豬肉盒', type: 'raw' },
+      { id: 'raw_fish', label: '🐟 冷藏生鮮魚片盒', type: 'raw' },
+      { id: 'toast_loaf', label: '🍞 袋裝鮮奶吐司', type: 'ready' },
+      { id: 'bento_box', label: '🍱 TQF 即食便當', type: 'ready' },
+      { id: 'sandwich_pack', label: '🥪 三明治與飯糰', type: 'ready' }
+    ];
+
+    function renderSepGame(body) {
+      const d = gameState.sepData;
+      const placed = [...d.rawBag, ...d.readyBag];
+      const remaining = BAG_ITEMS.filter(it => !placed.includes(it.id));
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🛍️ 疑點採證：推車肉汁滲漏與結帳混裝 <span class="tag-principle">食安五要：分</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 230%; background-position: 54% 72%;">
+          <div class="zoom-caption">推車內生肉盒滲出血水，店員又把生肉、生魚和三明治塞進同一個塑膠袋</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">實作任務：點擊或拖曳放入，將「生鮮肉魚」與「麵包即食餐」分開裝袋！</div>
+          <p style="font-size:13px; color:#475569; margin:0 0 8px;">操作說明：點擊選取物件 ➔ 點擊目標購物袋放入，或直接拖曳放入。</p>
+          <div class="prep-pool">
+            ${remaining.length ? remaining.map(it => `
+              <button class="prep-item ${d.selectedItem === it.id ? 'selected' : ''}"
+                      draggable="true"
+                      ondragstart="onDragBagItemStart(event, '${it.id}')"
+                      onclick="selectBagItem('${it.id}')">${it.label}</button>
+            `).join('') : '<span style="color:#059669; font-weight:800;">✨ 所有商品已安全分袋完成！</span>'}
+          </div>
+
+          <div class="grid-2">
+            <div class="tray-box tray-raw"
+                 ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                 ondragleave="this.classList.remove('drag-over');"
+                 ondrop="onDropToBag(event, 'raw')"
+                 onclick="dropToBag('raw')">
+              <strong style="color:#B91C1C;">🥩 1號專屬防漏袋（生肉／生魚生鮮區）</strong>
+              <div class="tray-tags">
+                ${d.rawBag.map(id => `<span class="tray-tag">${BAG_ITEMS.find(x=>x.id===id).label}</span>`).join('')}
+              </div>
+            </div>
+            <div class="tray-box tray-cooked"
+                 ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                 ondragleave="this.classList.remove('drag-over');"
+                 ondrop="onDropToBag(event, 'ready')"
+                 onclick="dropToBag('ready')">
+              <strong style="color:#047857;">🥖 2號自備環保袋（麵包／熟食即食區）</strong>
+              <div class="tray-tags">
+                ${d.readyBag.map(id => `<span class="tray-tag">${BAG_ITEMS.find(x=>x.id===id).label}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div id="sep-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.sep) {
+        const fb = document.getElementById('sep-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>風險已移除！「分」過關</strong><br>生肉魚與麵包熟食分袋裝，徹底避免交叉污染。';
+      }
+    }
+
+    function onDragBagItemStart(e, id) {
+      e.dataTransfer.setData('text/plain', id);
+      gameState.sepData.selectedItem = id;
+    }
+
+    function selectBagItem(id) {
+      gameState.sepData.selectedItem = (gameState.sepData.selectedItem === id) ? null : id;
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    function onDropToBag(e, bagType) {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain') || gameState.sepData.selectedItem;
+      if (id) {
+        gameState.sepData.selectedItem = id;
+        dropToBag(bagType);
+      }
+    }
+
+    function dropToBag(bagType) {
+      const d = gameState.sepData;
+      if (!d.selectedItem) return;
+      const item = BAG_ITEMS.find(x => x.id === d.selectedItem);
+      if (!item) return;
+      if (item.type !== bagType) {
+        recordWrongAttempt(`sep_${item.id}_${bagType}`, 10, '分（生熟食混裝同袋造成交叉污染）');
+        d.selectedItem = null;
+        renderSepGame(document.getElementById('challenge-body'));
+        const fb = document.getElementById('sep-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>生熟食不可混裝同袋！</strong><br>生肉魚血水含病原菌會污染熟食，請分開裝袋。';
+        return;
+      }
+
+      addComboBonus(1);
+      if (bagType === 'raw') d.rawBag.push(item.id);
+      else d.readyBag.push(item.id);
+      d.selectedItem = null;
+
+      if (d.rawBag.length + d.readyBag.length === BAG_ITEMS.length) {
+        gameState.resolved.sep = true;
+        updateHUD();
+      }
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 機制 4：【熱】超商微波爐按鍵直選設定（不從 15 秒累加） ================= */
+    function renderHeatGame(body) {
+      const d = gameState.heatData;
+      const isTargetMet = d.mwSeconds === 90;
+      const isWrongKey = d.mwSeconds > 0 && d.mwSeconds !== 90;
+      const pct = Math.min(100, Math.round((d.mwSeconds / 90) * 100));
+
+      let statusText = '目前設定時間：0 秒（尚未按下按鍵）';
+      let statusColor = '#38BDF8';
+      if (isTargetMet) {
+        statusText = '目前設定時間：90 秒（1 分 30 秒｜符合包裝指示！）';
+        statusColor = '#10B981';
+      } else if (isWrongKey) {
+        statusText = `目前設定時間：${d.mwSeconds} 秒（⚠️ 與包裝指示 90 秒不符！）`;
+        statusColor = '#F59E0B';
+      }
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">♨️ 疑點採證：超商微波爐僅按 0:15 秒 <span class="tag-principle">食安五要：熱</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 290%; background-position: 90% 82%;">
+          <div class="zoom-caption">便當包裝指示：「請按 8 號鍵（90 秒）微波」，先前只按了 15 秒導致便當還是冷的</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">步驟 1：先將微波爐歸零，對照便當包裝上的加熱指示，按下正確的超商微波爐按鍵</div>
+          <div class="mw-display">
+            <div style="font-size:13.5px; color:#FDE68A; font-weight:800;">📦 包裝加熱指示：請按【8 號鍵】（1 分 30 秒／90 秒）</div>
+            <div style="font-size:24px; font-weight:900; margin:6px 0; color:${statusColor};">
+              ${statusText}
+            </div>
+            <div class="mw-bar-wrap">
+              <div class="mw-bar-fill" style="width:${pct}%; ${isWrongKey ? 'background:#F59E0B;' : ''}"></div>
+            </div>
+            <div class="mw-keypad">
+              <button class="mw-key-btn ${d.lastKey==='1 號鍵' ? 'active-key' : ''}" onclick="pressMwKey('1 號鍵', 15)">1 號鍵<br><span style="font-size:11px; color:#94A3B8;">15 秒</span></button>
+              <button class="mw-key-btn ${d.lastKey==='4 號鍵' ? 'active-key' : ''}" onclick="pressMwKey('4 號鍵', 45)">4 號鍵<br><span style="font-size:11px; color:#94A3B8;">45 秒</span></button>
+              <button class="mw-key-btn ${d.lastKey==='6 號鍵' ? 'active-key' : ''}" onclick="pressMwKey('6 號鍵', 60)">6 號鍵<br><span style="font-size:11px; color:#94A3B8;">60 秒</span></button>
+              <button class="mw-key-btn ${d.lastKey==='8 號鍵' ? 'active-key' : ''}" onclick="pressMwKey('8 號鍵', 90)">8 號鍵<br><span style="font-size:11px; color:#94A3B8;">90 秒</span></button>
+            </div>
+            <button class="chip-btn" style="margin-top:10px; font-size:12px;" onclick="resetMicrowave()">↺ 歸零重設（回到 0 秒）</button>
+          </div>
+
+          <div class="step-title">步驟 2：微波時間到取出便當後，還要確認哪一件事才能安心食用？</div>
+          <div class="action-chips" style="flex-direction:column;">
+            <button class="chip-btn" style="width:100%;" ${!isTargetMet ? 'disabled' : ''} onclick="decideHeatFinal('steam_only')">💨 摸餐盒外蓋覺得溫熱且封膜冒出白煙即可食用</button>
+            <button class="chip-btn" style="width:100%;" ${!isTargetMet ? 'disabled' : ''} onclick="decideHeatFinal('check_center')">🥄 掀開確認食物中心也滾燙熱透若微涼再補加熱</button>
+          </div>
+          <div id="heat-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      if (gameState.resolved.heat) {
+        const fb = document.getElementById('heat-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>風險已移除！「熱」過關</strong><br>依包裝秒數微波並確認中心達 70°C 以上更安全。';
+      }
+    }
+
+    function pressMwKey(keyName, setSec) {
+      gameState.heatData.mwSeconds = setSec;
+      gameState.heatData.lastKey = keyName;
+      if (setSec === 90 && !gameState.heatData.keySolved) {
+        gameState.heatData.keySolved = true;
+        addComboBonus(2);
+      }
+      renderHeatGame(document.getElementById('challenge-body'));
+      const fb = document.getElementById('heat-fb');
+      if (setSec !== 90) {
+        recordWrongAttempt(`heat_mw_${setSec}`, 10, '熱（未依包裝指示按 8 號鍵 90 秒微波）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = `<strong>加熱秒數不足（目前設定 ${setSec} 秒）！</strong><br>你按了【${keyName}】，未達包裝要求的 90 秒，中心無法熱透；請對照包裝指示改按【8 號鍵（90 秒）】！`;
+      } else {
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>已依包裝指示設定【8 號鍵（90 秒）】！</strong><br>微波爐已設定 1 分 30 秒加熱，請繼續完成下方步驟 2 安全確認。';
+      }
+    }
+
+    function resetMicrowave() {
+      gameState.heatData.mwSeconds = 0;
+      gameState.heatData.lastKey = '';
+      renderHeatGame(document.getElementById('challenge-body'));
+    }
+
+    function decideHeatFinal(choice) {
+      const fb = document.getElementById('heat-fb');
+      if (choice === 'steam_only') {
+        recordWrongAttempt('heat_steam_only', 10, '熱（微波未確認食物中心溫度達70°C以上）');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>微波容易受熱不均！</strong><br>外熱內冷無法殺菌，須確認中心溫度達 70°C 以上。';
+      } else {
+        addComboBonus(2);
+        gameState.resolved.heat = true;
+        updateHUD();
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>風險已移除！「熱」過關</strong><br>依包裝秒數微波並確認中心達 70°C 以上更安全。';
+      }
+    }
+
+    /* ================= 機制 5：【存】冷凍櫃巡檢員 ================= */
+    const FREEZER_PACKS = [
+      {
+        id: 'pack_frost',
+        title: '🥟 1號冷凍水餃',
+        desc: '袋內結滿<strong>碎冰、厚霜與大冰柱</strong>，水餃彼此黏成一整塊',
+        isBad: true
+      },
+      {
+        id: 'pack_good1',
+        title: '🥟 2號 CAS 冷凍水餃',
+        desc: '陳列於 <strong>-20°C</strong> 冷凍櫃內，水餃粒粒分明、袋身乾燥平整',
+        isBad: false
+      },
+      {
+        id: 'pack_wet',
+        title: '🍨 3號家庭號冰淇淋',
+        desc: '盒蓋凝結<strong>大量水珠、指壓已退冰變軟</strong>',
+        isBad: true
+      },
+      {
+        id: 'pack_good2',
+        title: '🥦 4號冷凍青花菜',
+        desc: '陳列於 <strong>-20°C</strong> 冷凍櫃內，包裝硬實完整無水珠霜塊',
+        isBad: false
+      }
+    ];
+
+    const COLD_BUY_OPTIONS = [
+      {
+        id: 'last_grab',
+        text: '🧊 低溫冷凍與冷藏食品等結帳前最後再拿取',
+        isCorrect: true
+      },
+      {
+        id: 'cooler_bag',
+        text: '🎒 將低溫食品放入自備保冷袋與保冷劑保溫',
+        isCorrect: true
+      },
+      {
+        id: 'go_home_fast',
+        text: '🏠 結帳後直接返家將低溫食品放進冰箱冰存',
+        isCorrect: true
+      },
+      {
+        id: 'grab_first_shop',
+        text: '🍦 一進賣場先拿冰淇淋放常溫推車繼續逛街',
+        isCorrect: false
+      }
+    ];
+
+    function renderStoreGame(body) {
+      const d = gameState.storeData;
+
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">❄️ 冷凍櫃巡檢員：-18°C 溫度、水珠冰霜與保冷採買 <span class="tag-principle">食安五要：存</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+
+        <!-- 冷凍櫃溫度計顯示器 -->
+        <div class="freezer-hud">
+          <div>
+            <div style="font-size:13px; color:#93C5FD; font-weight:800;">🌡️ 賣場兩座冷凍櫃溫度計顯示（點擊符合安全標準的櫃體）：</div>
+            <div style="font-size:12px; color:#CBD5E1; margin-top:2px;">提示：冷凍食品櫃溫度應維持在 <strong>-18°C 以下</strong></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="temp-pill" onclick="checkFreezerTemp(false)">🌡️ A 櫃：-11°C</button>
+            <button class="temp-pill ${d.tempChecked ? 'checked-ok' : ''}" onclick="checkFreezerTemp(true)">${d.tempChecked ? '✅ 已確認 B 櫃：-20°C' : '🌡️ B 櫃：-20°C'}</button>
+          </div>
+        </div>
+
+        <div class="subgame-panel">
+          <div class="step-title">步驟 1：找出櫃內「疑似曾經解凍、又重新冷凍」的 2 件異常商品（點擊標記避開）</div>
+          <div class="grid-2">
+            ${FREEZER_PACKS.map(p => {
+              const flagged = d.flaggedBadIds.includes(p.id);
+              return `
+                <div class="flip-card ${flagged ? 'flagged-bad' : ''}" onclick="inspectFreezerPack('${p.id}')">
+                  <strong>${p.title} ${flagged ? '🚫【已標記避開】' : ''}</strong>
+                  <p style="font-size:12.5px; color:#334155; margin:6px 0 0; line-height:1.45;">${p.desc}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="step-title">步驟 2：勾選所有正確的保冷採買原則（複選，勾選完畢後按「確認送出保冷原則」）</div>
+          <div class="multi-check-grid">
+            ${COLD_BUY_OPTIONS.map(opt => {
+              const isChecked = d.coldRuleCheckedIds.includes(opt.id);
+              return `
+                <button type="button" class="multi-check-card ${isChecked ? 'checked' : ''}" onclick="toggleColdRule('${opt.id}')">
+                  <span class="checkbox-box">${isChecked ? '✓' : ''}</span>
+                  <span class="multi-check-text">${opt.text}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div style="text-align:right; margin-top:10px;">
+            <button type="button" class="btn-next-step" style="margin-top:0;" onclick="submitColdRules()">
+              ${d.coldRulesSubmitted ? '✅ 已確認保冷採買原則' : '📤 確認送出保冷原則'}
+            </button>
+          </div>
+
+          <div id="store-fb" class="feedback-banner"></div>
+        </div>
+      `;
+
+      if (gameState.resolved.store) {
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>風險已移除！「存」過關</strong><br>冷凍 -18°C 以下且冷鏈不斷裂，低溫保鮮最安心。';
+      }
+    }
+
+    function checkStoreComplete() {
+      const d = gameState.storeData;
+      if (d.tempChecked && d.flaggedBadIds.length === 2 && d.coldRulesSubmitted) {
+        gameState.resolved.store = true;
+        updateHUD();
+      }
+    }
+
+    function checkFreezerTemp(isOk) {
+      if (!isOk) {
+        recordWrongAttempt('store_temp_bad', 10, '存（誤選高於-18°C的冷凍櫃）');
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>A 櫃溫度過高（-11°C）！</strong><br>冷凍櫃須維持 -18°C 以下，溫度不足易反覆解凍。';
+        return;
+      }
+      if (!gameState.storeData.tempChecked) addComboBonus(2);
+      gameState.storeData.tempChecked = true;
+      checkStoreComplete();
+      renderStoreGame(document.getElementById('challenge-body'));
+      if (!gameState.resolved.store) {
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>溫度計確認正確！</strong><br>B 櫃 -20°C 符合 -18°C 以下標準，請繼續完成排查。';
+      }
+    }
+
+    function inspectFreezerPack(id) {
+      const pack = FREEZER_PACKS.find(x => x.id === id);
+      if (!pack.isBad) {
+        recordWrongAttempt(`store_pack_${id}`, 10, '存（誤判正常冷凍商品包裝）');
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>這件商品保存良好喔！</strong><br>包裝乾燥硬實無冰霜，請改找結霜或水珠退冰商品。';
+        return;
+      }
+      if (!gameState.storeData.flaggedBadIds.includes(id)) {
+        addComboBonus(2);
+        gameState.storeData.flaggedBadIds.push(id);
+      }
+      checkStoreComplete();
+      renderStoreGame(document.getElementById('challenge-body'));
+      if (!gameState.resolved.store) {
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>已標記退冰結霜商品！</strong><br>水珠或厚霜代表曾退冰重凍，請繼續完成其餘項目。';
+      }
+    }
+
+    function toggleColdRule(id) {
+      if (gameState.storeData.coldRulesSubmitted) return;
+      const list = gameState.storeData.coldRuleCheckedIds;
+      const idx = list.indexOf(id);
+      if (idx === -1) {
+        list.push(id);
+      } else {
+        list.splice(idx, 1);
+      }
+      renderStoreGame(document.getElementById('challenge-body'));
+    }
+
+    function submitColdRules() {
+      const d = gameState.storeData;
+      const checked = d.coldRuleCheckedIds;
+      const correctIds = COLD_BUY_OPTIONS.filter(o => o.isCorrect).map(o => o.id);
+      const hasWrong = checked.some(id => !correctIds.includes(id));
+      const allCorrectSelected = correctIds.every(id => checked.includes(id));
+
+      if (hasWrong || !allCorrectSelected) {
+        const comboKey = 'store_cold_' + [...checked].sort().join('_');
+        recordWrongAttempt(comboKey, 10, '存（低溫食品保冷採買原則判斷錯誤）');
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = '<strong>保冷採買原則有誤！</strong><br>低溫品應最後拿、放保冷袋並直接回家 7°C 以下冷藏。';
+        return;
+      }
+
+      if (!d.coldRulesSubmitted) {
+        addComboBonus(2);
+        d.coldRulesSubmitted = true;
+      }
+      checkStoreComplete();
+      renderStoreGame(document.getElementById('challenge-body'));
+      if (!gameState.resolved.store) {
+        const fb = document.getElementById('store-fb');
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>保冷採買原則正確！</strong><br>已勾選全部正確做法，請確認上方溫度與商品也完成。';
+      }
+    }
+
+    /* ================= 結帳、通關戰績卡與自動存檔 ================= */
+    function attemptCheckout() {
+      const allResolved = Object.values(gameState.resolved).every(Boolean);
+      if (!allResolved) {
+        const missing = [];
+        if (!gameState.resolved.wash) missing.push('【洗】麵包自助區與試吃攤衛生處置');
+        if (!gameState.resolved.fresh) missing.push('【鮮】太陽日與即期惜食驗貨、五大標章與掃碼查詢');
+        if (!gameState.resolved.sep) missing.push('【分】推車生肉滲汁與生熟食分袋');
+        if (!gameState.resolved.heat) missing.push('【熱】超商微波爐依包裝指示加熱與中心熱透');
+        if (!gameState.resolved.store) missing.push('【存】冷凍櫃 -18°C、水珠冰霜辨識與保冷採買');
+
+        const body = document.getElementById('challenge-body');
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">⚠️ 還不能離開賣場喔！尚有食安疑點未處理</div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          <p style="font-size:15px; line-height:1.6;">請先排除所有食安風險再回班級烤肉趴，目前尚未完成：</p>
+          <ul style="font-size:14px; line-height:1.8; color:#B91C1C; font-weight:800;">
+            ${missing.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+          <div style="text-align:right;">
+            <button class="btn-primary" onclick="closeModal('modal-challenge')">繼續返回賣場排查</button>
+          </div>
+        `;
+        openModal('modal-challenge');
+        return;
+      }
+
+      let rankTitle = '🥉 稱號：食安見習採買員';
+      if (gameState.score >= 115) rankTitle = '👑 稱號：S 級傳奇食安採買總召';
+      else if (gameState.score >= 95) rankTitle = '🥇 稱號：A 級金牌食安把關特務';
+      else if (gameState.score >= 80) rankTitle = '🥈 稱號：B 級專業賣場巡檢員';
+
+      const germAdded = Math.max(0, 100 - gameState.score);
+
+      // 過關自動存檔至 localStorage.foodSafetyAgentData
+      let agentData = { stages: {} };
+      try {
+        const raw = localStorage.getItem('foodSafetyAgentData');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            agentData = parsed;
+            if (!agentData.stages || typeof agentData.stages !== 'object') {
+              agentData.stages = {};
+            }
+          }
+        }
+      } catch (e) {
+        agentData = { stages: {} };
+      }
+
+      agentData.stages['stage5'] = {
+        cleared: true,
+        score: gameState.score,
+        germAdded: germAdded,
+        weaknesses: Array.from(stageWeaknesses)
+      };
+
+      try {
+        localStorage.setItem('foodSafetyAgentData', JSON.stringify(agentData));
+      } catch (e) {}
+
+      document.getElementById('victory-rank-badge').textContent = `${rankTitle}（最高連擊：${gameState.maxCombo} 次）`;
+
+      document.getElementById('victory-summary').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:15px; color:#065F46;">📋 第五關｜食安特務戰績卡</strong>
+          <span style="font-size:13.5px; font-weight:900; color:#0369A1;">守護值：${gameState.score} 分｜新增菌菌：+${germAdded}</span>
+        </div>
+        <ul class="victory-card-list">
+          <li>✔ 要洗手：買麵包用夾子、試吃用牙籤不徒手碰</li>
+          <li>✔ 要新鮮：看太陽日與五大標章（含雙標章），惜食當晚吃完</li>
+          <li>✔ 要分開：生肉套防漏袋，與麵包熟食分袋裝</li>
+          <li>✔ 要加熱：依包裝按鍵微波，中心達 70°C 以上</li>
+          <li>✔ 要保存：冷凍 -18°C 以下，保冷袋帶回低溫品</li>
+        </ul>
+      `;
+      openModal('modal-victory');
+    }
+
+    function resetGame() {
+      stageWeaknesses.clear();
+      wrongAttempts.clear();
+      gameState.score = 100;
+      gameState.combo = 0;
+      gameState.maxCombo = 0;
+      document.getElementById('score-val').textContent = '100';
+      document.getElementById('combo-pill').textContent = '🔥 連擊：0';
+      gameState.resolved = { wash: false, fresh: false, sep: false, heat: false, store: false };
+      gameState.washData = { fixedBread: false, fixedSample: false };
+      gameState.freshData = {
+        phase: 1,
+        decisions: {},
+        friendlyChoice: null,
+        selectedSealId: null,
+        matchedSeals: {},
+        scenarioStep: 0,
+        sealQuizDone: false,
+        phoneSelected: false,
+        eggScanned: false,
+        selectedWebTag: null,
+        filledCounty: false,
+        filledVerifier: false,
+        sentToGroup: false,
+        guavaScanned: false,
+        iqQuizDone: false
+      };
+      gameState.sepData = { selectedItem: null, rawBag: [], readyBag: [] };
+      gameState.heatData = { mwSeconds: 0, lastKey: '', keySolved: false, checkedCenter: false };
+      gameState.storeData = { tempChecked: false, flaggedBadIds: [], coldRuleCheckedIds: [], coldRulesSubmitted: false };
+      updateHUD();
+      closeModal('modal-victory');
+      closeModal('modal-challenge');
+      openModal('modal-intro');
+    }
+
+    updateHUD();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食安特務：我的日常飲食任務｜第三關：家裡廚房</title>
+  <style>
+    :root {
+      --sky-top: #E0F2FE;
+      --cream-bg: #FFFDF7;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #EF4444;
+      --rose-dark: #DC2626;
+      --rose-light: #FEE2E2;
+      --blue: #0284C7;
+      --blue-light: #E0F2FE;
+      --ink: #1E293B;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 55%, #FEF3C7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 頂部明亮晨光狀態列 */
+    .top-hud {
+      width: 100%;
+      max-width: 1360px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #FDE68A;
+      box-shadow: 0 4px 16px rgba(14, 116, 144, 0.08);
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-stage {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .game-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    /* 食安五要自動打勾列 */
+    .five-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #E2E8F0;
+    }
+
+    .five-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369A1;
+      margin-right: 2px;
+    }
+
+    .five-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #64748B;
+      border: 1.5px solid #CBD5E1;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .five-item.done {
+      background: var(--emerald-light);
+      color: #065F46;
+      border-color: var(--emerald);
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-pill {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-hud {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-hud:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .btn-hud.active-hint {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1D4ED8;
+    }
+
+    .btn-hud.btn-lobby {
+      background: #F0F9FF;
+      border-color: #7DD3FC;
+      color: #0369A1;
+    }
+
+    .btn-hud.btn-lobby:hover {
+      background: #E0F2FE;
+    }
+
+    /* 主遊戲區：維持 16:9 比例適應投影與手機 */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1360px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .viewport-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      border: 3px solid #FFFFFF;
+      background: #FFFBEB;
+    }
+
+    .scene-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(1.03) contrast(1.02);
+    }
+
+    /* 互動熱區設計 */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: all 0.25s ease;
+      z-index: 5;
+    }
+
+    /* 尚未解決熱區中央低調呼吸燈微光小圓點（Pulse Dot） */
+    .pulse-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #F59E0B;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.72);
+      animation: dotPulse 1.8s infinite ease-out;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    @keyframes dotPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.95);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.72);
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(1.12);
+        box-shadow: 0 0 0 11px rgba(245, 158, 11, 0);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(0.95);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+      }
+    }
+
+    .hotspot.resolved .pulse-dot {
+      display: none;
+    }
+
+    /* 疑點提示框：僅對真正包含食安任務的熱區顯示黃色虛線框 */
+    .hotspot.show-guide:not(.resolved) {
+      border: 2.5px dashed rgba(245, 158, 11, 0.95);
+      background: rgba(254, 243, 199, 0.22);
+      animation: pulseGuide 2s infinite;
+    }
+
+    @keyframes pulseGuide {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    .hotspot:hover:not(.resolved) {
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    /* 統一過關視覺回饋：綠色實線外框 + 中央圓形大勾勾 + 底部綠色狀態膠囊標籤 */
+    .hotspot.resolved {
+      border: 3px solid #10B981;
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65), 0 6px 18px rgba(5, 150, 105, 0.25);
+      animation: none;
+    }
+
+    .hotspot.resolved:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .resolved-check-circle {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #10B981;
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.42);
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .hotspot.resolved .resolved-check-circle {
+      display: flex;
+      animation: checkPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes checkPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .normal-badge-overlay {
+      display: none;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(236, 253, 245, 0.96);
+      border: 2px solid #10B981;
+      color: #065F46;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(6, 95, 70, 0.22);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    /* 貼近畫面最左側或最右側的熱區，改為靠左或靠右對齊避免被裁切 */
+    .normal-badge-overlay.align-left {
+      left: 4px;
+      transform: none;
+    }
+
+    .normal-badge-overlay.align-right {
+      left: auto;
+      right: 4px;
+      transform: none;
+    }
+
+    .hotspot.resolved .normal-badge-overlay {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      animation: popInCenter 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hotspot.resolved .normal-badge-overlay.align-left,
+    .hotspot.resolved .normal-badge-overlay.align-right {
+      animation: popInEdge 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popInCenter {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes popInEdge {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 懸浮工具提示（僅顯示中性物件名稱） */
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 底部晚餐檢核清單與完成列 */
+    .bottom-dock {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .checklist-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checklist-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0369A1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bag-slot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1.5px dashed #94A3B8;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      transition: all 0.3s;
+    }
+
+    .bag-slot.filled {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
+      transition: all 0.2s;
+    }
+
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.42);
+    }
+
+    /* 通用明亮玻璃感 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      border: 3px solid #FDE68A;
+      padding: 24px;
+      position: relative;
+      animation: modalSlide 0.28s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #F1F5F9;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-principle {
+      background: #FEF3C7;
+      color: #B45309;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-close {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-close:hover {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    /* 局部放大特寫框 */
+    .zoom-preview-box {
+      width: 100%;
+      height: 170px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #E2E8F0;
+      position: relative;
+      margin-bottom: 14px;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.12);
+    }
+
+    .zoom-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+
+    /* 結構化回饋訊息區（≤50字：第一行粗體結論＋第二行白話科學原因與做法） */
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: var(--rose-light);
+      border: 1.5px solid var(--rose);
+      color: #991B1B;
+    }
+
+    .feedback-banner.success {
+      display: block;
+      background: var(--emerald-light);
+      border: 1.5px solid var(--emerald);
+      color: #065F46;
+    }
+
+    .feedback-banner.info {
+      display: block;
+      background: var(--blue-light);
+      border: 1.5px solid var(--blue);
+      color: #075985;
+    }
+
+    .subgame-panel {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0369A1;
+      margin-bottom: 10px;
+    }
+
+    .action-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #1E293B;
+      text-align: left;
+      transition: all 0.2s;
+      line-height: 1.45;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+    }
+
+    .chip-btn.active-opt {
+      background: #DBEAFE;
+      border-color: #0284C7;
+      color: #0C4A6E;
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 1. 【洗】急救箱 */
+    .wound-kit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kit-tool {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+
+    .kit-tool:hover:not(.applied) {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+    }
+
+    .kit-tool.applied {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+      cursor: default;
+    }
+
+    .step-progress-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .step-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #E2E8F0;
+      color: #475569;
+    }
+
+    .step-badge.done {
+      background: #10B981;
+      color: #FFFFFF;
+    }
+
+    /* 2. 【鮮】獨立子卡 */
+    .spoil-two-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .spoil-card {
+      background: #FFFFFF;
+      border: 2px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spoil-card.trashed {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+
+    /* 3. 【分】順位槽 */
+    .order-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .order-slot {
+      background: #FFFFFF;
+      border: 2px dashed #94A3B8;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748B;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .order-slot.filled {
+      border-style: solid;
+      border-color: #0284C7;
+      background: #E0F2FE;
+      color: #0C4A6E;
+    }
+
+    /* 4. 【熱】湯鍋與微波爐 */
+    .heat-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .cook-box {
+      background: #FFFFFF;
+      border: 2px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .cook-box.done-cook {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+
+    .boil-meter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .boil-meter {
+      flex: 1;
+      height: 16px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .boil-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #DC2626);
+      transition: width 0.08s linear;
+    }
+
+    .boil-fill.boiled {
+      background: linear-gradient(90deg, #10B981, #059669);
+    }
+
+    .boil-pct-badge {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: #B45309;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .flame-strip {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 20px;
+      margin: 4px 0;
+      opacity: 0.45;
+      transition: all 0.2s;
+    }
+
+    .flame-strip.burning {
+      opacity: 1;
+      animation: flameDance 0.28s infinite alternate;
+    }
+
+    @keyframes flameDance {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.22) translateY(-3px); }
+    }
+
+    /* 5. 【存】冰箱溫控與生肉拖曳／點擊分層 */
+    .fridge-dial-panel {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .temp-display-led {
+      font-family: monospace;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #EF4444;
+      display: inline-block;
+      margin: 4px 0;
+    }
+
+    .temp-display-led.safe-led {
+      color: #34D399;
+    }
+
+    .fridge-shelves-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .shelf-zone {
+      border: 2px dashed #94A3B8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      min-height: 68px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .shelf-zone.target-highlight {
+      border-color: #0284C7;
+      background: #E0F2FE;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+
+    .shelf-zone.shelf-done {
+      border-style: solid;
+      border-color: #10B981;
+      background: #ECFDF5;
+    }
+
+    .shelf-header {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .fridge-item-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      margin: 2px;
+    }
+
+    .fridge-item-pill.raw-draggable {
+      background: #FEE2E2;
+      border: 2px solid #EF4444;
+      color: #991B1B;
+      cursor: grab;
+    }
+
+    .fridge-item-pill.raw-draggable.selected {
+      background: #FEF3C7;
+      border-color: #D97706;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+      transform: scale(1.03);
+    }
+
+    .fridge-item-pill.raw-sealed {
+      background: #D1FAE5;
+      border: 2px solid #10B981;
+      color: #065F46;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-confirm-micro {
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-lobby-primary {
+      background: linear-gradient(135deg, #0284C7, #0369A1);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.32);
+      transition: all 0.2s;
+    }
+
+    .btn-lobby-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .intro-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .handbook-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hb-row {
+      background: #F8FAFC;
+      border-left: 5px solid #F59E0B;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .victory-card-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    @media (max-width: 768px) {
+      .five-pill-bar { width: 100%; justify-content: center; }
+      .wound-kit-grid, .spoil-two-grid, .order-slots, .heat-split, .fridge-shelves-wrap {
+        grid-template-columns: 1fr;
+      }
+      .game-title { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部明亮狀態列 -->
+  <header class="top-hud">
+    <div class="brand-box">
+      <span class="badge-stage">第三關｜18:10 PM</span>
+      <span class="game-title">食安特務：家裡廚房準備晚餐</span>
+    </div>
+
+    <!-- 食安五要自動打勾口訣列 -->
+    <div class="five-pill-bar" aria-label="食安五要進度">
+      <span class="five-label">食安五要：</span>
+      <div class="five-item" id="pill-wash"><span class="chk">○</span> 洗</div>
+      <div class="five-item" id="pill-fresh"><span class="chk">○</span> 鮮</div>
+      <div class="five-item" id="pill-sep"><span class="chk">○</span> 分</div>
+      <div class="five-item" id="pill-heat"><span class="chk">○</span> 熱</div>
+      <div class="five-item" id="pill-store"><span class="chk">○</span> 存</div>
+    </div>
+
+    <div class="hud-actions">
+      <div class="score-pill">🛡️ 食安守護值：<span id="score-val">100</span></div>
+      <button class="btn-hud" id="btn-toggle-guide" onclick="toggleGuide()">💡 疑點提示框</button>
+      <button class="btn-hud" onclick="openModal('modal-handbook')">📘 食安手冊</button>
+      <button class="btn-hud" onclick="resetGame()">🔄 重新開始</button>
+      <button class="btn-hud btn-lobby" onclick="location.href='index.html'">🏠 返回大廳</button>
+    </div>
+  </header>
+
+  <!-- 16:9 場景主舞台 -->
+  <main class="stage-wrapper">
+    <div class="viewport-16-9" id="scene-container">
+      <img class="scene-bg" src="https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage3.jpeg" alt="台灣家庭廚房準備晚餐真實情境背景" />
+
+      <!-- 1. 【洗】家人手背與手指有傷口，摸生肉與青菜 -->
+      <div class="hotspot" id="hs-wash"
+           style="left: 42%; top: 45%; width: 23%; height: 26%;"
+           data-tip="家人雙手與備餐區"
+           onclick="openChallenge('wash')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 傷口已包紮戴手套・生熟交替已洗手</div>
+      </div>
+
+      <!-- 2A. 【鮮】獨立熱區一：料理台上的馬鈴薯 -->
+      <div class="hotspot" id="hs-fresh-potato"
+           style="left: 14%; top: 70%; width: 19%; height: 26%;"
+           data-tip="料理台上的馬鈴薯"
+           onclick="openChallenge('fresh-potato')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 發芽馬鈴薯已整顆丟棄</div>
+      </div>
+
+      <!-- 2B. 【鮮】獨立熱區二：盒裝生肉與切開的木瓜 -->
+      <div class="hotspot" id="hs-fresh-pack"
+           style="left: 43%; top: 73%; width: 20%; height: 22%;"
+           data-tip="盒裝生肉與切開的木瓜"
+           onclick="openChallenge('fresh-pack')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 變質生肉與腐爛木瓜已丟棄</div>
+      </div>
+
+      <!-- 3. 【分】木頭砧板與菜刀 -->
+      <div class="hotspot" id="hs-sep-board"
+           style="left: 24%; top: 61%; width: 29%; height: 23%;"
+           data-tip="木頭砧板與菜刀"
+           onclick="openChallenge('sep')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 先熟後生切菜・冷水刷洗刀板</div>
+      </div>
+
+      <!-- 4. 【熱】瓦斯爐湯鍋與微波爐 -->
+      <div class="hotspot" id="hs-heat"
+           style="left: 51%; top: 38%; width: 29%; height: 22%;"
+           data-tip="瓦斯爐湯鍋與微波爐"
+           onclick="openChallenge('heat')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay">✅ 湯鍋已整鍋滾沸・微波食品熱透</div>
+      </div>
+
+      <!-- 5A. 【存】獨立熱區一：餐桌網罩下的飯菜（貼近最左側，標籤靠左對齊） -->
+      <div class="hotspot" id="hs-store-table"
+           style="left: 2%; top: 44%; width: 24%; height: 24%;"
+           data-tip="餐桌網罩下的飯菜"
+           onclick="openChallenge('store-table')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay align-left">✅ 久置室溫剩菜已丟棄</div>
+      </div>
+
+      <!-- 5B. 【存】獨立熱區二：右側雙門冰箱（貼近最右側，標籤靠右對齊） -->
+      <div class="hotspot" id="hs-store-fridge"
+           style="left: 79%; top: 15%; width: 20%; height: 67%;"
+           data-tip="右側雙門冰箱"
+           onclick="openChallenge('store-fridge')">
+        <span class="pulse-dot"></span>
+        <div class="resolved-check-circle">✔</div>
+        <div class="normal-badge-overlay align-right">✅ 鎖定 5°C 關緊門・生肉移下層</div>
+      </div>
+
+      <!-- 6. 無害干擾探索區：廚房窗戶與牆上掛鐘（不顯示提示框） -->
+      <div class="hotspot" id="hs-safe-window"
+           data-harmless="true"
+           style="left: 3%; top: 6%; width: 24%; height: 34%;"
+           data-tip="廚房窗戶與牆上掛鐘"
+           onclick="inspectSafeZone()">
+        <span class="pulse-dot"></span>
+      </div>
+    </div>
+
+    <!-- 底部家庭晚餐檢核清單 -->
+    <section class="bottom-dock">
+      <div class="checklist-group">
+        <div class="checklist-title">🏠 家庭晚餐安心備餐清單：</div>
+        <div class="bag-slot" id="slot-prep">⬜ 1. 手部傷口防護與先熟後生備菜</div>
+        <div class="bag-slot" id="slot-ingr">⬜ 2. 汰除發芽與膨脹腐爛問題食材</div>
+        <div class="bag-slot" id="slot-cook">⬜ 3. 湯鍋滾沸加熱與 5°C 冰箱冷藏</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="progress-text" style="font-size:13px; font-weight:800; color:#475569;">已排除風險：0 / 5</span>
+        <button class="btn-checkout" onclick="attemptCheckout()">🍲 確認晚餐安全開飯</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="hover-tooltip" id="hover-tip"></div>
+
+  <!-- 1. 開場任務說明視窗（情境一句話 ＋ 最多 3 條行動任務短列點，每條 ≤ 18 字） -->
+  <div class="modal-backdrop open" id="modal-intro">
+    <div class="modal-card" style="max-width: 620px;">
+      <div class="modal-header">
+        <div class="modal-title">🕵️‍♂️ 食安特務任務簡報｜家裡廚房</div>
+      </div>
+      <p style="font-size:15.5px; font-weight:700; line-height:1.65; margin:0 0 12px; color:#1E293B;">
+        傍晚 18:10 家人正在廚房準備晚餐，檯面與冰箱暗藏多處食安危機！
+      </p>
+      <div style="background:#FFFBEB; border:2px solid #FCD34D; border-radius:14px; padding:14px;">
+        <strong style="color:#B45309; font-size:15px;">🔎 行動任務：</strong>
+        <ul class="intro-list">
+          <li>點擊廚房可疑物件，排除食安五要地雷</li>
+          <li>留意操作順序與溫度，盲猜答錯會扣分</li>
+          <li>五要全數打勾後，點擊確認開飯即過關</li>
+        </ul>
+      </div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn-primary" style="font-size:16px; padding:12px 24px;" onclick="startMission()">🚀 開始廚房食安巡檢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 動態挑戰視窗 -->
+  <div class="modal-backdrop" id="modal-challenge">
+    <div class="modal-card" id="challenge-body"></div>
+  </div>
+
+  <!-- 3. 食安手冊視窗（台灣食安衛教標準統一） -->
+  <div class="modal-backdrop" id="modal-handbook">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📘 台灣食安五要隨身手冊（居家廚房版）</div>
+        <button class="btn-close" onclick="closeModal('modal-handbook')">✕</button>
+      </div>
+      <div class="handbook-grid">
+        <div class="hb-row"><strong>1. 要洗手（洗）：</strong>手部有傷口易帶金黃色葡萄球菌，須先「清潔消毒 → 貼防水OK繃 → 戴乾淨手套」再備餐；摸完生肉應以肥皂洗淨雙手，並一併清洗刀具與砧板。</div>
+        <div class="hb-row"><strong>2. 要新鮮（鮮）：</strong>發芽馬鈴薯含耐熱「龍葵鹼」，需高達 170°C～285°C 以上才略微分解，一般水煮或快炒完全無法破壞，應整顆丟棄；肉品膨脹滲液或水果發黑腐爛皆應整份丟棄。</div>
+        <div class="hb-row"><strong>3. 生熟食分開（分）：</strong>共用刀板須遵守「先切熟食與即食蔬果 → 再切需煮熟蔬菜 → 最後切生肉海鮮」；洗生肉砧板應先用常溫冷水加洗碗精刷洗，沖洗時水流開小避免水花四濺污染周圍餐具。</div>
+        <div class="hb-row"><strong>4. 要澈底加熱（熱）：</strong>復熱與烹調殺菌標準為中心溫度達 70°C 以上（一般烹調建議加熱至 75°C 更安全）；微波加熱應擺成環形、分段翻面並靜置 1 分鐘，且不可微波未剝殼雞蛋或帶皮香腸。</div>
+        <div class="hb-row"><strong>5. 要注意保存溫度（存）：</strong>危險溫度帶為 7°C～60°C，熟食置於室溫超過 4 小時恐滋生耐熱毒素應丟棄；冷藏保存標準為 7°C 以下冷藏（建議 5°C 以下保鮮效果更佳），生肉須密封放冰箱最下層並關緊冰箱門。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 通關結算視窗（條列式食安特務戰績卡 ＋ 返回大廳主按鈕） -->
+  <div class="modal-backdrop" id="modal-victory">
+    <div class="modal-card" style="text-align:center; border-color:#10B981; max-width: 620px;">
+      <div style="font-size:48px; margin-bottom:4px;">🏆</div>
+      <div class="modal-title" style="justify-content:center; font-size:23px; color:#065F46;">第三關任務圓滿達成！</div>
+      <div id="victory-summary" style="background:#ECFDF5; border:2px solid #10B981; border-radius:14px; padding:14px 16px; text-align:left; margin:14px 0;"></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px;">
+        <button class="btn-lobby-primary" onclick="location.href='index.html'">🏠 返回遊戲大廳（查看菌菌診斷）</button>
+        <button class="btn-checkout" onclick="resetGame()">🔄 再挑戰一次本關</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENE_IMG = "https://raw.githubusercontent.com/yiyun9299-arch/food-safety-assets/main/bg_stage3.jpeg";
+
+    // 弱點收集器與錯題單次扣分保護紀錄
+    const stageWeaknesses = new Set();
+    const wrongAttempts = new Set();
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const gameState = {
+      briefingRead: false,
+      score: 100,
+      guideVisible: false,
+      resolved: {
+        wash: false,
+        fresh: false,
+        sep: false,
+        heat: false,
+        store: false
+      },
+      bag: {
+        prep: false,
+        ingr: false,
+        cook: false
+      },
+      washData: {
+        woundOrder: [],
+        rawHandSolved: false
+      },
+      freshData: {
+        potatoTrashed: false,
+        meatTrashed: false,
+        papayaTrashed: false
+      },
+      sepData: {
+        seq: [],
+        coldWashSolved: false
+      },
+      heatData: {
+        soupBoilPct: 0,
+        soupBoiled: false,
+        microPicked: {},
+        microConfirmed: false
+      },
+      storeData: {
+        tablePacked: false,
+        fridgeTemp: 15,
+        fridgeLocked: false,
+        doorClosed: false,
+        fridgeTierSwapped: false,
+        rawMeatSelected: false
+      }
+    };
+
+    let shuffledOptions = {};
+    function initShuffledOptions() {
+      shuffledOptions = {
+        woundTools: shuffleArray([
+          { id: 'glove', icon: '🧤', title: '戴上乾淨料理手套', sub: '隔絕手部接觸食材' },
+          { id: 'tissue', icon: '🧻', title: '用廚房紙巾包紮', sub: '吸乾滲液後直接備菜' },
+          { id: 'clean', icon: '💧', title: '生理食鹽水沖洗', sub: '清潔傷口表面分泌物' },
+          { id: 'alcohol_raw', icon: '🧴', title: '噴酒精不包紮', sub: '風乾後直接處理食材' },
+          { id: 'bandage', icon: '🩹', title: '防水透氣 OK 繃', sub: '完整貼合覆蓋傷口' },
+          { id: 'apron', icon: '👗', title: '圍裙擦乾雙手', sub: '保持手背乾燥再切菜' }
+        ]),
+        // 選項等長（21~22字）與去暴雷
+        rawHandOpts: shuffleArray([
+          { id: 'water5', ok: false, text: '用流動清水快速沖洗五秒，甩乾雙手後繼續洗青菜' },
+          { id: 'rag',    ok: false, text: '用乾燥抹布或圍裙擦掉肉汁，再拿紙巾抓起青菜' },
+          { id: 'soap',   ok: true,  text: '用肥皂徹底搓洗雙手並沖淨，同時清洗刀具與砧板' },
+          { id: 'cook',   ok: false, text: '青菜等一下也要下鍋炒熟，直接用手抓菜沒關係' }
+        ]),
+        // 選項等長（22字）與去暴雷
+        potatoOpts: shuffleArray([
+          { id: 'dig',  ok: false, text: '深挖切除綠芽並削皮，再下鍋高溫油炸或燉煮食用' },
+          { id: 'salt', ok: false, text: '整顆泡在濃鹽水三十分鐘，煮熟吃起來不苦就沒事' },
+          { id: 'toss', ok: true,  text: '毒素已擴散整顆且耐高溫，必須整顆直接丟棄不吃' }
+        ]),
+        // 選項等長（22字）與去暴雷
+        meatOpts: shuffleArray([
+          { id: 'wine', ok: false, text: '倒掉血水並用米酒薑片醃漬，徹底煮熟後就能食用' },
+          { id: 'toss', ok: true,  text: '包裝膨脹代表腐敗菌已產氣，整盒連包裝密封丟棄' },
+          { id: 'wash', ok: false, text: '用清水多沖洗幾遍表面黏液，聞起來沒酸味就紅燒' }
+        ]),
+        // 選項等長（22字）與去暴雷
+        papayaOpts: shuffleArray([
+          { id: 'toss',  ok: true,  text: '內部發黑代表黴菌已滲入果肉，整顆直接丟棄不吃' },
+          { id: 'scoop', ok: false, text: '用湯匙挖乾淨發黑腐爛處，旁邊橘紅果肉照常食用' },
+          { id: 'juice', ok: false, text: '切除發黑部分後切塊打果汁，加鮮奶冰鎮馬上喝掉' }
+        ]),
+        // 選項等長（15字）與去暴雷
+        cutOrderItems: shuffleArray([
+          { id: 'ready', label: '切好直接食用的熟食與即食水果' },
+          { id: 'veg',   label: '需要下鍋快炒煮熟的青菜與辛香料' },
+          { id: 'raw',   label: '準備下鍋烹煮的生雞肉與生鮮海鮮' },
+          { id: 'thaw',  label: '趁微硬時先切的冷凍生豬肉與排骨' }
+        ]),
+        // 選項等長（21字）與去暴雷
+        coldWashOpts: shuffleArray([
+          { id: 'hot',   ok: false, text: '立刻用滾燙熱水直接沖淋砧板，用高溫燙死細菌' },
+          { id: 'rag',   ok: false, text: '用乾抹布擦乾砧板上的肉汁，再噴酒精繼續使用' },
+          { id: 'cold',  ok: true,  text: '開小水流用常溫冷水加洗碗精刷洗，再消毒晾乾' },
+          { id: 'salt',  ok: false, text: '撒一把粗鹽在砧板上乾搓幾下，用清水沖掉收起' }
+        ]),
+        // 微波爐 5 選 3（15~19字，含國中生常見迷思）
+        microOpts: shuffleArray([
+          { key: 'ring',   isGood: true,  text: '將食物在盤中擺成環形，中間留出空隙' },
+          { key: 'egg',    isGood: false, text: '整顆未剝殼雞蛋或帶皮香腸直接微波省時間' },
+          { key: 'flip',   isGood: true,  text: '設定分段微波加熱，中途暫停翻面或攪拌' },
+          { key: 'center', isGood: false, text: '把食物放轉盤正中央火力最集中' },
+          { key: 'rest',   isGood: true,  text: '微波結束後在爐內靜置一分鐘再取出食用' }
+        ]),
+        // 【存】餐桌剩菜選項等長化（26~27字，無括號補充教學）
+        tableLeftoverOpts: shuffleArray([
+          { id: 'cover', ok: false, text: '有蓋上透氣網狀食物罩防蒼蠅灰塵，晚上直接夾來吃沒問題' },
+          { id: 'micro', ok: false, text: '聞起來沒有酸敗異味，只要放進微波爐加熱一分鐘就能安心吃' },
+          { id: 'toss',  ok: true,  text: '中午菜餚在室溫已放置超過六小時，恐已滋生細菌應整盤丟棄' },
+          { id: 'chill', ok: false, text: '現在趕快整盤端進冰箱冷藏，等明天中午拿出來蒸熱再繼續吃' }
+        ])
+      };
+    }
+
+    initShuffledOptions();
+
+    const hoverTip = document.getElementById('hover-tip');
+    document.querySelectorAll('.hotspot').forEach(hs => {
+      hs.addEventListener('mouseenter', e => {
+        if (e.pointerType === 'touch') return;
+        hoverTip.textContent = hs.dataset.tip;
+        hoverTip.style.display = 'block';
+      });
+      hs.addEventListener('mousemove', e => {
+        if (e.pointerType === 'touch') return;
+        hoverTip.style.left = Math.min(window.innerWidth - 240, e.clientX + 14) + 'px';
+        hoverTip.style.top = Math.max(10, e.clientY - 36) + 'px';
+      });
+      hs.addEventListener('mouseleave', () => {
+        hoverTip.style.display = 'none';
+      });
+      hs.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') {
+          hoverTip.style.display = 'none';
+        }
+      });
+    });
+
+    function startMission() {
+      gameState.briefingRead = true;
+      closeModal('modal-intro');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // 提示框過濾：排除無害的干擾探索區
+    function toggleGuide() {
+      gameState.guideVisible = !gameState.guideVisible;
+      const btn = document.getElementById('btn-toggle-guide');
+      btn.classList.toggle('active-hint', gameState.guideVisible);
+      document.querySelectorAll('.hotspot:not([data-harmless="true"])').forEach(el => {
+        el.classList.toggle('show-guide', gameState.guideVisible);
+      });
+    }
+
+    // 錯題單次扣分保護 + 弱點收集器
+    function deductScoreOnce(attemptKey, points, weaknessLabel) {
+      if (weaknessLabel) {
+        stageWeaknesses.add(weaknessLabel);
+      }
+      if (wrongAttempts.has(attemptKey)) {
+        return false;
+      }
+      wrongAttempts.add(attemptKey);
+      gameState.score = Math.max(0, gameState.score - points);
+      document.getElementById('score-val').textContent = gameState.score;
+      return true;
+    }
+
+    function syncMilestones() {
+      const w = gameState.washData;
+      if (w.woundOrder.length === 3 && w.rawHandSolved) {
+        gameState.resolved.wash = true;
+      }
+      const f = gameState.freshData;
+      if (f.potatoTrashed && f.meatTrashed && f.papayaTrashed) {
+        gameState.resolved.fresh = true;
+        gameState.bag.ingr = true;
+      }
+      const s = gameState.sepData;
+      if (s.seq.length === 3 && s.coldWashSolved) {
+        gameState.resolved.sep = true;
+      }
+      if (gameState.resolved.wash && gameState.resolved.sep) {
+        gameState.bag.prep = true;
+      }
+      const h = gameState.heatData;
+      if (h.soupBoiled && h.microConfirmed) {
+        gameState.resolved.heat = true;
+      }
+      const st = gameState.storeData;
+      if (st.tablePacked && st.fridgeLocked && st.doorClosed && st.fridgeTierSwapped) {
+        gameState.resolved.store = true;
+      }
+      if (gameState.resolved.heat && gameState.resolved.store) {
+        gameState.bag.cook = true;
+      }
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const keys = ['wash', 'fresh', 'sep', 'heat', 'store'];
+      let count = 0;
+      keys.forEach(k => {
+        const pill = document.getElementById('pill-' + k);
+        if (gameState.resolved[k]) {
+          count++;
+          pill.classList.add('done');
+          pill.querySelector('.chk').textContent = '✔';
+        } else {
+          pill.classList.remove('done');
+          pill.querySelector('.chk').textContent = '○';
+        }
+      });
+
+      document.getElementById('hs-wash').classList.toggle('resolved', gameState.resolved.wash);
+      document.getElementById('hs-fresh-potato').classList.toggle('resolved', gameState.freshData.potatoTrashed);
+      document.getElementById('hs-fresh-pack').classList.toggle('resolved', gameState.freshData.meatTrashed && gameState.freshData.papayaTrashed);
+      document.getElementById('hs-sep-board').classList.toggle('resolved', gameState.resolved.sep);
+      document.getElementById('hs-heat').classList.toggle('resolved', gameState.resolved.heat);
+      document.getElementById('hs-store-table').classList.toggle('resolved', gameState.storeData.tablePacked);
+      document.getElementById('hs-store-fridge').classList.toggle('resolved', gameState.storeData.fridgeLocked && gameState.storeData.doorClosed && gameState.storeData.fridgeTierSwapped);
+
+      document.getElementById('progress-text').textContent = `已排除風險：${count} / 5`;
+
+      const slotP = document.getElementById('slot-prep');
+      const slotI = document.getElementById('slot-ingr');
+      const slotC = document.getElementById('slot-cook');
+
+      slotP.classList.toggle('filled', gameState.bag.prep);
+      slotP.textContent = gameState.bag.prep ? '✅ 1. 傷口防護與生熟分開已落實' : '⬜ 1. 手部傷口防護與先熟後生備菜';
+
+      slotI.classList.toggle('filled', gameState.bag.ingr);
+      slotI.textContent = gameState.bag.ingr ? '✅ 2. 問題食材已全數汰除' : '⬜ 2. 汰除發芽與膨脹腐爛問題食材';
+
+      slotC.classList.toggle('filled', gameState.bag.cook);
+      slotC.textContent = gameState.bag.cook ? '✅ 3. 徹底滾沸與 5°C 冷藏已達成' : '⬜ 3. 湯鍋滾沸加熱與 5°C 冰箱冷藏';
+    }
+
+    function inspectSafeZone() {
+      const body = document.getElementById('challenge-body');
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">👀 現場觀察：廚房窗戶與牆上掛鐘</div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 320%; background-position: 12% 16%;">
+          <div class="zoom-caption">窗戶保持通風，牆上時鐘顯示目前時間為傍晚 18:10</div>
+        </div>
+        <div class="feedback-banner info">
+          <strong>目前時間已是傍晚 18:10！</strong><br>餐桌上的中午剩菜已在室溫放逾六小時，快去檢查餐桌與冰箱吧。
+        </div>
+      `;
+      openModal('modal-challenge');
+    }
+
+    function openChallenge(type) {
+      gameState.briefingRead = true;
+      const body = document.getElementById('challenge-body');
+      if (type === 'wash') renderWashGame(body);
+      else if (type === 'fresh-potato') renderFreshPotatoGame(body);
+      else if (type === 'fresh-pack') renderFreshPackGame(body);
+      else if (type === 'sep') renderSepGame(body);
+      else if (type === 'heat') renderHeatGame(body);
+      else if (type === 'store-table') renderStoreTableGame(body);
+      else if (type === 'store-fridge') renderStoreFridgeGame(body);
+      openModal('modal-challenge');
+    }
+
+    /* ================= 1. 【洗】傷口防護順序 + 生熟手交替 ================= */
+    function renderWashGame(body, customError = '') {
+      const w = gameState.washData;
+      const orderDone = w.woundOrder.length === 3;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🩹 疑點採證：家人手部傷口與生熟交替 <span class="tag-principle">食安五要：洗</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 310%; background-position: 52% 56%;">
+          <div class="zoom-caption">家人手背有紅腫傷口未包紮，剛摸完生雞肉又準備抓青菜</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">任務 1：依「正確先後順序」點選 3 項傷口防護步驟：</div>
+          <div class="step-progress-row">
+            <span class="step-badge ${w.woundOrder[0] ? 'done' : ''}">步驟 1：${w.woundOrder[0] ? '✔ 清潔消毒' : '待選擇'}</span>
+            <span class="step-badge ${w.woundOrder[1] ? 'done' : ''}">步驟 2：${w.woundOrder[1] ? '✔ 貼防水OK繃' : '待選擇'}</span>
+            <span class="step-badge ${w.woundOrder[2] ? 'done' : ''}">步驟 3：${w.woundOrder[2] ? '✔ 戴乾淨手套' : '待選擇'}</span>
+          </div>
+          <div class="wound-kit-grid">
+            ${shuffledOptions.woundTools.map(tool => {
+              const isApplied = w.woundOrder.includes(tool.id);
+              return `
+                <div class="kit-tool ${isApplied ? 'applied' : ''}" onclick="applyWoundKit('${tool.id}')">
+                  ${tool.icon} <strong>${tool.title}</strong><br>
+                  <small>${isApplied ? '✔ 已完成此步驟' : tool.sub}</small>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="step-title">任務 2：摸完生雞肉後，要接著處理青菜前該怎麼做？</div>
+          <div class="action-chips">
+            ${shuffledOptions.rawHandOpts.map(opt => `
+              <button class="chip-btn ${(opt.ok && w.rawHandSolved) ? 'active-opt' : ''}" style="width:100%;" onclick="solveRawHand(${opt.ok}, '${opt.id}')">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+          <div id="wash-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('wash-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (gameState.resolved.wash) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>太棒了！「洗」原則已達成！</strong><br>傷口清潔包紮戴手套，生熟交替用肥皂洗手最安心。';
+      } else if (orderDone) {
+        fb.className = 'feedback-banner info';
+        fb.innerHTML = '<strong>傷口防護已完成！</strong><br>請接著完成下方任務 2 的生熟交替清潔題。';
+      }
+    }
+
+    function applyWoundKit(toolId) {
+      const w = gameState.washData;
+      if (w.woundOrder.includes(toolId)) return;
+
+      const expectedSeq = ['clean', 'bandage', 'glove'];
+      const nextExpected = expectedSeq[w.woundOrder.length];
+
+      if (toolId !== nextExpected) {
+        deductScoreOnce(`wash_wound_${toolId}_${w.woundOrder.length}`, 10, '洗（手部傷口未依序清潔包紮戴手套）');
+        let reason = '<strong>處置方式或操作順序錯誤！</strong><br>請依「清潔消毒 ➔ 貼防水 OK 繃 ➔ 戴手套」操作。';
+        if (toolId === 'tissue' || toolId === 'apron') {
+          reason = '<strong>紙巾與圍裙無法阻隔細菌！</strong><br>傷口細菌會滲入食材，請依序清潔、貼防水繃並戴手套。';
+        } else if (toolId === 'alcohol_raw') {
+          reason = '<strong>只噴酒精不包紮仍會滲出細菌！</strong><br>請先清潔傷口、貼防水 OK 繃，再戴上乾淨手套。';
+        } else if (toolId === 'bandage' && w.woundOrder.length === 0) {
+          reason = '<strong>包紮前必須先清潔傷口！</strong><br>直接貼繃會封住髒污，請先用生理食鹽水沖洗乾淨。';
+        } else if (toolId === 'glove' && w.woundOrder.length < 2) {
+          reason = '<strong>請先清潔並包紮再戴手套！</strong><br>未包紮直接戴手套易悶濕滲漏，請從清潔傷口開始。';
+        }
+        renderWashGame(document.getElementById('challenge-body'), reason);
+        return;
+      }
+
+      w.woundOrder.push(toolId);
+      syncMilestones();
+      renderWashGame(document.getElementById('challenge-body'));
+    }
+
+    function solveRawHand(isRight, optId) {
+      if (!isRight) {
+        deductScoreOnce(`wash_raw_${optId}`, 10, '洗（摸完生肉未用肥皂洗手與洗刀板）');
+        let msg = '<strong>生肉細菌會交叉污染其他食材！</strong><br>細菌若沾到水槽或涼拌菜仍會中毒，摸生肉後必洗手。';
+        if (optId === 'water5') {
+          msg = '<strong>只用清水沖洗無法去除生肉細菌！</strong><br>生肉油脂與細菌需用肥皂搓洗雙手，並一併清洗刀板。';
+        } else if (optId === 'rag') {
+          msg = '<strong>用抹布擦手會讓細菌擴散！</strong><br>肉汁沾染抹布會污染其他餐具，請用肥皂徹底洗手。';
+        }
+        renderWashGame(document.getElementById('challenge-body'), msg);
+        return;
+      }
+      gameState.washData.rawHandSolved = true;
+      syncMilestones();
+      renderWashGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 2A. 【鮮】獨立子視窗一：馬鈴薯 ================= */
+    function renderFreshPotatoGame(body, customError = '') {
+      const f = gameState.freshData;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🥔 疑點採證：料理台上的發芽馬鈴薯 <span class="tag-principle">食安五要：鮮</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 320%; background-position: 18% 85%;">
+          <div class="zoom-caption">碗裡的馬鈴薯芽眼已經長出好幾根綠色嫩芽</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">這顆馬鈴薯已經長出綠芽，請問正確的處理方式為何？</div>
+          <div class="action-chips">
+            ${shuffledOptions.potatoOpts.map(opt => `
+              <button class="chip-btn ${(opt.ok && f.potatoTrashed) ? 'active-opt' : ''}" style="width:100%;" onclick="handlePotatoSpoil(${opt.ok}, '${opt.id}')">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+          <div id="fresh-potato-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('fresh-potato-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (f.potatoTrashed) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>判斷正確！發芽馬鈴薯已丟棄！</strong><br>龍葵鹼耐高溫且擴散整顆，整顆丟棄才能避免中毒。';
+      }
+    }
+
+    function handlePotatoSpoil(isDiscard, optId) {
+      if (!isDiscard) {
+        deductScoreOnce(`fresh_potato_${optId}`, 10, '鮮（發芽馬鈴薯未整顆丟棄）');
+        const msg = '<strong>挖芽或煮熟都無法去除毒素！</strong><br>龍葵鹼需170°C～285°C才略分解，發芽馬鈴薯應整顆丟棄。';
+        renderFreshPotatoGame(document.getElementById('challenge-body'), msg);
+        return;
+      }
+      gameState.freshData.potatoTrashed = true;
+      syncMilestones();
+      renderFreshPotatoGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 2B. 【鮮】獨立子視窗二：盒裝生肉與切開木瓜 ================= */
+    function renderFreshPackGame(body, customError = '') {
+      const f = gameState.freshData;
+      const bothDone = f.meatTrashed && f.papayaTrashed;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🗑️ 疑點採證：盒裝生肉與切開的木瓜 <span class="tag-principle">食安五要：鮮</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 270%; background-position: 54% 85%;">
+          <div class="zoom-caption">盒裝肉品保鮮膜膨脹滲出血水，一旁切開的木瓜內部發黑腐爛</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">請檢視這兩樣異常食材，並選出唯一正確的處置方式：</div>
+          <div class="spoil-two-grid">
+            <div class="spoil-card ${f.meatTrashed ? 'trashed' : ''}">
+              <div>
+                <strong>🥩 1. 膨脹滲液的盒裝肉品</strong>
+                <p style="font-size:12.5px; color:#475569; margin:6px 0;">保鮮膜鼓起膨脹、血水滲流至桌面，肉色暗沉。</p>
+              </div>
+              <div class="action-chips">
+                ${shuffledOptions.meatOpts.map(opt => `
+                  <button class="chip-btn ${(opt.ok && f.meatTrashed) ? 'active-opt' : ''}" style="width:100%;" onclick="handlePackSpoil('meat', ${opt.ok}, '${opt.id}')">
+                    ${opt.text}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="spoil-card ${f.papayaTrashed ? 'trashed' : ''}">
+              <div>
+                <strong>🥭 2. 切開內部發黑腐爛木瓜</strong>
+                <p style="font-size:12.5px; color:#475569; margin:6px 0;">果籽周圍發黑長黴，散發酸敗發酵氣味。</p>
+              </div>
+              <div class="action-chips">
+                ${shuffledOptions.papayaOpts.map(opt => `
+                  <button class="chip-btn ${(opt.ok && f.papayaTrashed) ? 'active-opt' : ''}" style="width:100%;" onclick="handlePackSpoil('papaya', ${opt.ok}, '${opt.id}')">
+                    ${opt.text}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          <div id="fresh-pack-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('fresh-pack-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (bothDone) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>變質肉品與腐爛木瓜已丟棄！</strong><br>腐敗產氣與發黴食材含耐熱毒素，整份丟棄才安全。';
+      }
+    }
+
+    function handlePackSpoil(item, isDiscard, optId) {
+      if (!isDiscard) {
+        if (item === 'meat') {
+          deductScoreOnce(`fresh_meat_${optId}`, 10, '鮮（膨脹滲液生肉未密封丟棄）');
+          renderFreshPackGame(
+            document.getElementById('challenge-body'),
+            '<strong>煮熟也無法破壞腐敗細菌毒素！</strong><br>包裝膨脹代表細菌大量繁殖產氣，應整盒密封丟棄。'
+          );
+        } else {
+          deductScoreOnce(`fresh_papaya_${optId}`, 10, '鮮（內部發黑腐爛木瓜未整顆丟棄）');
+          renderFreshPackGame(
+            document.getElementById('challenge-body'),
+            '<strong>挖除腐爛處仍會吃下毒素！</strong><br>高水分水果發黑代表菌絲已擴散，整顆丟棄才安全。'
+          );
+        }
+        return;
+      }
+      if (item === 'meat') gameState.freshData.meatTrashed = true;
+      if (item === 'papaya') gameState.freshData.papayaTrashed = true;
+      syncMilestones();
+      renderFreshPackGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 3. 【分】專心處理「切菜順序 ＋ 刀板清洗」 ================= */
+    function renderSepGame(body, customError = '') {
+      const s = gameState.sepData;
+      const seqDone = s.seq.length === 3;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🔪 疑點採證：共用的木頭砧板與菜刀 <span class="tag-principle">食安五要：分</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 270%; background-position: 36% 70%;">
+          <div class="zoom-caption">同一塊木砧板上同時放著生雞腿與切開的芒果，菜刀也混用</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">任務 1：共用一組刀板時，請依「先熟後生」點選 3 項正確備菜順序（含 1 干擾項）：</div>
+          <div class="order-slots">
+            <div class="order-slot ${s.seq[0] ? 'filled' : ''}">第一順位：${s.seq[0] || '請選擇'}</div>
+            <div class="order-slot ${s.seq[1] ? 'filled' : ''}">第二順位：${s.seq[1] || '請選擇'}</div>
+            <div class="order-slot ${s.seq[2] ? 'filled' : ''}">第三順位：${s.seq[2] || '請選擇'}</div>
+          </div>
+          <div class="action-chips" style="margin-bottom:14px;">
+            ${shuffledOptions.cutOrderItems.map(item => {
+              const alreadyPicked = s.seq.includes(item.label);
+              return `
+                <button class="chip-btn ${alreadyPicked ? 'active-opt' : ''}" ${(seqDone || alreadyPicked) ? 'disabled' : ''} onclick="pickCutOrder('${item.id}', '${item.label}')">
+                  ${alreadyPicked ? '✔ ' : ''}${item.label}
+                </button>
+              `;
+            }).join('')}
+            <button class="chip-btn" onclick="resetCutOrder()">↩️ 重排順序</button>
+          </div>
+
+          <div class="step-title">任務 2：切完生雞肉後的刀板，該怎麼清洗才最衛生？</div>
+          <div class="action-chips">
+            ${shuffledOptions.coldWashOpts.map(opt => `
+              <button class="chip-btn ${(opt.ok && s.coldWashSolved) ? 'active-opt' : ''}" style="width:100%;" onclick="solveColdWash(${opt.ok}, '${opt.id}')">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+          <div id="sep-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('sep-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (gameState.resolved.sep) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>太棒了！「分」原則已達成！</strong><br>先熟後生切菜，開小水用常溫冷水刷洗刀板最衛生。';
+      }
+    }
+
+    function pickCutOrder(id, label) {
+      const s = gameState.sepData;
+      if (id === 'thaw') {
+        deductScoreOnce('sep_order_thaw', 10, '分（備菜未遵守先熟後生順序）');
+        renderSepGame(
+          document.getElementById('challenge-body'),
+          '<strong>冷凍生豬肉一樣是生肉！</strong><br>先切生肉會讓細菌殘留刀板，請先切即食熟食水果。'
+        );
+        return;
+      }
+      if (s.seq.includes(label) || s.seq.length >= 3) return;
+      s.seq.push(label);
+      if (s.seq.length === 3) {
+        const correct = [
+          '切好直接食用的熟食與即食水果',
+          '需要下鍋快炒煮熟的青菜與辛香料',
+          '準備下鍋烹煮的生雞肉與生鮮海鮮'
+        ];
+        const ok = s.seq.every((v, i) => v === correct[i]);
+        if (!ok) {
+          deductScoreOnce('sep_order_wrong', 10, '分（備菜未遵守先熟後生順序）');
+          s.seq = [];
+          renderSepGame(
+            document.getElementById('challenge-body'),
+            '<strong>切菜順序排錯囉！</strong><br>請依「即食熟食水果 ➔ 煮熟青菜 ➔ 生肉海鮮」順序。'
+          );
+          return;
+        }
+        syncMilestones();
+      }
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    function resetCutOrder() {
+      gameState.sepData.seq = [];
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    function solveColdWash(isRight, optId) {
+      if (!isRight) {
+        deductScoreOnce(`sep_wash_${optId}`, 10, '分（切生肉後刀板未先冷水刷洗）');
+        let msg = '<strong>只用粗鹽乾搓無法徹底洗淨！</strong><br>生肉油脂需用洗碗精搭常溫冷水刷洗，並開小水防噴濺。';
+        if (optId === 'hot') {
+          msg = '<strong>切生肉後別直接沖滾燙熱水！</strong><br>蛋白質遇熱會凝固卡進刀痕，應開小水流用冷水刷洗。';
+        } else if (optId === 'rag') {
+          msg = '<strong>只用抹布擦洗不掉油脂與細菌！</strong><br>應開小水流以常溫冷水加洗碗精刷洗，避免水花四濺。';
+        }
+        renderSepGame(document.getElementById('challenge-body'), msg);
+        return;
+      }
+      gameState.sepData.coldWashSolved = true;
+      syncMilestones();
+      renderSepGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 4. 【熱】湯鍋 1.5s 長按（setPointerCapture）+ 微波爐 5 選 3 確認送出 ================= */
+    let soupHoldTimer = null;
+
+    function getSoupStatusLabel(pct) {
+      if (pct >= 100) return '🫧 整鍋大滾翻騰（中心達 100°C，徹底殺菌完成！）';
+      if (pct >= 72) return '♨️ 鍋底冒出大氣泡，快要全面滾沸了，請繼續按住！';
+      if (pct >= 36) return '🌡️ 湯面開始冒煙、鍋邊出現小泡，中心溫度仍不足！';
+      return '🥶 僅微溫狀態，中心溫度遠低於 70°C！';
+    }
+
+    function renderHeatGame(body, customError = '') {
+      stopSoupHold(true);
+      const h = gameState.heatData;
+      const curTemp = 25 + Math.round(h.soupBoilPct * 0.75);
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🔥 疑點採證：未滾沸湯鍋與微波爐加熱 <span class="tag-principle">食安五要：熱</span></div>
+          <button class="btn-close" onclick="closeHeatModal()">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 250%; background-position: 64% 52%;">
+          <div class="zoom-caption">瓦斯爐上的湯鍋尚未滾沸，一旁微波爐正準備加熱冷食</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="heat-split">
+            <div class="cook-box ${h.soupBoiled ? 'done-cook' : ''}" id="soup-cook-box">
+              <strong>🍲 1. 瓦斯爐湯鍋：中心溫度約 <span id="soup-temp-val">${curTemp}</span>°C</strong>
+              <p style="font-size:12px; color:#475569; margin:6px 0;">請<strong>持續長按</strong>下方火候鈕 1.5 秒不放，直到進度達 100% 整鍋大滾：</p>
+              <div class="flame-strip ${h.soupBoiled ? 'burning' : ''}" id="soup-flame-strip">🔥🔥🔥</div>
+              <div id="soup-state-text" style="font-size:12px; font-weight:800; color:${h.soupBoiled ? '#065F46' : '#B45309'};">
+                ${getSoupStatusLabel(h.soupBoilPct)}
+              </div>
+              <div class="boil-meter-row">
+                <div class="boil-meter">
+                  <div class="boil-fill ${h.soupBoiled ? 'boiled' : ''}" id="soup-boil-fill" style="width:${h.soupBoilPct}%"></div>
+                </div>
+                <span class="boil-pct-badge" id="soup-pct-val">${Math.round(h.soupBoilPct)}%</span>
+              </div>
+              <button class="btn-primary" id="btn-hold-soup"
+                style="width:100%; margin-top:4px; touch-action:none;"
+                ${h.soupBoiled ? 'disabled' : ''}
+                onpointerdown="startSoupHold(event)"
+                onpointerup="stopSoupHold(false, event)"
+                onpointercancel="stopSoupHold(false, event)"
+                oncontextmenu="return false;">
+                ${h.soupBoiled ? '✅ 整鍋已完全沸騰翻滾（100%）' : '🔥 長按不放：持續加熱至 100% 滾沸'}
+              </button>
+            </div>
+
+            <div class="cook-box ${h.microConfirmed ? 'done-cook' : ''}">
+              <strong>🍙 2. 微波加熱：請勾選 3 項正確做法後按「確認送出」：</strong>
+              <div class="action-chips" style="margin-top:8px;">
+                ${shuffledOptions.microOpts.map(opt => {
+                  const isPicked = !!h.microPicked[opt.key];
+                  return `
+                    <button class="chip-btn ${isPicked ? 'active-opt' : ''}" style="width:100%;" ${h.microConfirmed ? 'disabled' : ''} onclick="toggleMicroChoice('${opt.key}')">
+                      ${isPicked ? '☑' : '⬜'} ${opt.text}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button class="btn-confirm-micro" ${h.microConfirmed ? 'disabled' : ''} onclick="confirmMicroChoices()">
+                ${h.microConfirmed ? '✅ 已確認 3 項正確微波技巧' : '📨 確認送出'}
+              </button>
+            </div>
+          </div>
+          <div id="heat-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('heat-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (gameState.resolved.heat) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>太棒了！「熱」原則已達成！</strong><br>湯鍋整鍋滾沸、微波環形翻面靜置，中心達70°C以上！';
+      }
+    }
+
+    function closeHeatModal() {
+      stopSoupHold(true);
+      closeModal('modal-challenge');
+    }
+
+    function startSoupHold(e) {
+      if (e) {
+        e.preventDefault();
+        if (e.currentTarget && e.currentTarget.setPointerCapture && e.pointerId !== undefined) {
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+      }
+      const h = gameState.heatData;
+      if (h.soupBoiled || soupHoldTimer) return;
+      const btn = document.getElementById('btn-hold-soup');
+      const flameEl = document.getElementById('soup-flame-strip');
+      if (btn) {
+        btn.textContent = '🔥 大火加熱中，請按住不要放開...';
+        btn.style.transform = 'scale(0.98)';
+      }
+      if (flameEl) flameEl.classList.add('burning');
+
+      // 1.5 秒完成（25次 * 60ms = 1500ms，每次增加 4%）
+      soupHoldTimer = setInterval(() => {
+        if (h.soupBoiled) {
+          stopSoupHold(true);
+          return;
+        }
+        h.soupBoilPct = Math.min(100, h.soupBoilPct + 4);
+        const curTemp = 25 + Math.round(h.soupBoilPct * 0.75);
+        const tempEl = document.getElementById('soup-temp-val');
+        const fillEl = document.getElementById('soup-boil-fill');
+        const pctEl = document.getElementById('soup-pct-val');
+        const stateEl = document.getElementById('soup-state-text');
+        if (tempEl) tempEl.textContent = curTemp;
+        if (fillEl) fillEl.style.width = h.soupBoilPct + '%';
+        if (pctEl) pctEl.textContent = Math.round(h.soupBoilPct) + '%';
+        if (stateEl) stateEl.textContent = getSoupStatusLabel(h.soupBoilPct);
+
+        if (h.soupBoilPct >= 100) {
+          h.soupBoiled = true;
+          stopSoupHold(true);
+          syncMilestones();
+          renderHeatGame(document.getElementById('challenge-body'));
+        }
+      }, 60);
+    }
+
+    function stopSoupHold(silent, e) {
+      if (e && e.currentTarget && e.currentTarget.releasePointerCapture && e.pointerId !== undefined) {
+        try {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      if (soupHoldTimer) {
+        clearInterval(soupHoldTimer);
+        soupHoldTimer = null;
+      }
+      const h = gameState.heatData;
+      const btn = document.getElementById('btn-hold-soup');
+      const flameEl = document.getElementById('soup-flame-strip');
+      if (btn && !h.soupBoiled) {
+        btn.textContent = '🔥 長按不放：持續加熱至 100% 滾沸';
+        btn.style.transform = 'scale(1)';
+      }
+      if (flameEl && !h.soupBoiled) {
+        flameEl.classList.remove('burning');
+      }
+      if (!silent && !h.soupBoiled && h.soupBoilPct > 0) {
+        const fb = document.getElementById('heat-fb');
+        if (fb && !gameState.resolved.heat) {
+          fb.className = 'feedback-banner error';
+          fb.innerHTML = '<strong>太早放開關火，中心溫度不足！</strong><br>湯品需加熱至中心達70°C以上，請長按至100°C大滾。';
+        }
+      }
+    }
+
+    function toggleMicroChoice(key) {
+      const h = gameState.heatData;
+      if (h.microConfirmed) return;
+      h.microPicked[key] = !h.microPicked[key];
+      renderHeatGame(document.getElementById('challenge-body'));
+    }
+
+    function confirmMicroChoices() {
+      const h = gameState.heatData;
+      if (h.microConfirmed) return;
+      const pickedKeys = Object.keys(h.microPicked).filter(k => h.microPicked[k]);
+
+      if (pickedKeys.includes('egg')) {
+        deductScoreOnce('heat_micro_egg', 10, '熱（微波未採環形翻面或誤放密封/帶殼物）');
+        renderHeatGame(
+          document.getElementById('challenge-body'),
+          '<strong>帶殼蛋與帶皮香腸微波易爆裂！</strong><br>內部蒸氣膨脹會炸開燙傷，微波前應先剝殼或劃刀。'
+        );
+        return;
+      }
+      if (pickedKeys.includes('center')) {
+        deductScoreOnce('heat_micro_center', 10, '熱（微波未採環形翻面或誤放密封/帶殼物）');
+        renderHeatGame(
+          document.getElementById('challenge-body'),
+          '<strong>轉盤正中央反而是加熱死角！</strong><br>中央微波不易集中，食物應擺成環形並分段翻面靜置。'
+        );
+        return;
+      }
+      if (pickedKeys.length !== 3) {
+        deductScoreOnce('heat_micro_count', 10, '熱（微波未採環形翻面或誤放密封/帶殼物）');
+        renderHeatGame(
+          document.getElementById('challenge-body'),
+          '<strong>請勾選 3 項正確微波做法！</strong><br>掌握環形擺放、分段翻面與靜置，中心才能達70°C以上。'
+        );
+        return;
+      }
+
+      h.microConfirmed = true;
+      syncMilestones();
+      renderHeatGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 5A. 【存】獨立子視窗一：餐桌剩菜（22~28字等長選項） ================= */
+    function renderStoreTableGame(body, customError = '') {
+      const st = gameState.storeData;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">🍲 疑點採證：餐桌食物罩下的中午剩菜 <span class="tag-principle">食安五要：存</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 290%; background-position: 8% 58%;">
+          <div class="zoom-caption">時鐘已是傍晚 18:10，餐桌網罩下還放著中午煮好的菜餚</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="step-title">中午煮好的菜餚從中午放到晚上（18:10）已超過六小時，現在該怎麼辦？</div>
+          <div class="action-chips">
+            ${shuffledOptions.tableLeftoverOpts.map(opt => `
+              <button class="chip-btn ${(opt.ok && st.tablePacked) ? 'active-opt' : ''}" style="width:100%;" onclick="solveTableLeftover(${opt.ok}, '${opt.id}')">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+          <div id="store-table-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('store-table-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (st.tablePacked) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>判斷正確！久置剩菜已丟棄！</strong><br>熟食不放7°C～60°C逾4小時，煮好不燙手應儘速冷藏。';
+      }
+    }
+
+    function solveTableLeftover(isRight, optId) {
+      if (!isRight) {
+        deductScoreOnce(`store_table_${optId}`, 10, '存（室溫久置逾4小時剩菜未丟棄）');
+        let msg = '<strong>放超過六小時才冷藏太晚了！</strong><br>熟食應在兩小時內分裝冷藏，久置室溫的菜餚應丟棄。';
+        if (optId === 'cover') {
+          msg = '<strong>食物罩只能防蠅蟲無法抑菌！</strong><br>7°C～60°C室溫放逾4小時恐生毒素，應直接丟棄。';
+        } else if (optId === 'micro') {
+          msg = '<strong>再加熱也無法破壞耐熱毒素！</strong><br>室溫久置超過4小時易產生毒素，加熱後仍會食物中毒。';
+        }
+        renderStoreTableGame(document.getElementById('challenge-body'), msg);
+        return;
+      }
+      gameState.storeData.tablePacked = true;
+      syncMilestones();
+      renderStoreTableGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 5B. 【存】獨立子視窗二：冰箱（調溫 5°C ＋ 關好冰箱門 ＋ 生肉移至下層） ================= */
+    function renderStoreFridgeGame(body, customError = '') {
+      const st = gameState.storeData;
+      const allFridgeDone = st.fridgeLocked && st.doorClosed && st.fridgeTierSwapped;
+      body.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">❄️ 疑點採證：右側雙門冰箱溫度與分層 <span class="tag-principle">食安五要：存</span></div>
+          <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+        </div>
+        <div class="zoom-preview-box" style="background-image:url('${SCENE_IMG}'); background-size: 260%; background-position: 92% 35%;">
+          <div class="zoom-caption">冰箱門未關緊、面板顯示 15°C，且上層生肉血水正往下層滴落</div>
+        </div>
+        <div class="subgame-panel">
+          <div class="fridge-dial-panel" style="${(st.fridgeLocked && st.doorClosed) ? 'background:#ECFDF5; border-color:#10B981;' : ''}">
+            <div class="step-title">任務 1：將冷藏室微調至「5°C」並按下鎖定，同時關緊冰箱門：</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <div>
+                <div>目前冷藏面板：<span class="temp-display-led ${st.fridgeLocked ? 'safe-led' : ''}">${st.fridgeTemp}°C</span></div>
+                <small style="color:#475569;">標準：7°C 以下冷藏（建議 5°C 以下保鮮效果更佳）</small>
+              </div>
+              <div class="action-chips">
+                <button class="chip-btn" ${st.fridgeLocked ? 'disabled' : ''} onclick="adjustFridgeTemp(-3)">🔽 -3°C</button>
+                <button class="chip-btn" ${st.fridgeLocked ? 'disabled' : ''} onclick="adjustFridgeTemp(-1)">🔽 -1°C</button>
+                <button class="chip-btn" ${st.fridgeLocked ? 'disabled' : ''} onclick="adjustFridgeTemp(1)">🔼 +1°C</button>
+                <button class="chip-btn ${st.fridgeLocked ? 'active-opt' : ''}" ${st.fridgeLocked ? 'disabled' : ''} onclick="lockFridgeTemp()">
+                  ${st.fridgeLocked ? '🔒 已鎖定 5°C' : '🔒 鎖定目前溫度'}
+                </button>
+                <button class="chip-btn ${st.doorClosed ? 'active-opt' : ''}" ${st.doorClosed ? 'disabled' : ''} onclick="closeFridgeDoor()">
+                  ${st.doorClosed ? '✅ 冰箱門已關緊' : '🚪 推緊冰箱門'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fridge-dial-panel" style="margin-bottom:0; ${st.fridgeTierSwapped ? 'background:#ECFDF5; border-color:#10B981;' : ''}">
+            <div class="step-title">任務 2：整理冰箱分層，請將生肉盤「點擊或拖曳放入」最下層：</div>
+            <div class="fridge-shelves-wrap">
+              <div class="shelf-zone ${st.fridgeTierSwapped ? 'shelf-done' : ''}">
+                <div class="shelf-header">🔼 冰箱上層（熟食與蔬果區）</div>
+                <span class="fridge-item-pill">🍎 切好水果盒</span>
+                <span class="fridge-item-pill">🍱 熟食便當盒</span>
+                <span class="fridge-item-pill">🥬 待煮青菜</span>
+                ${!st.fridgeTierSwapped ? `
+                  <div class="fridge-item-pill raw-draggable ${st.rawMeatSelected ? 'selected' : ''}"
+                       draggable="true"
+                       ondragstart="onDragRawMeat(event)"
+                       onclick="selectRawMeatForMove(event)">
+                    🥩 滲血水生肉盤（${st.rawMeatSelected ? '已選取，請點下方專用區' : '點擊或拖曳'}）
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="shelf-zone ${st.fridgeTierSwapped ? 'shelf-done' : (st.rawMeatSelected ? 'target-highlight' : '')}"
+                   ondragover="event.preventDefault()"
+                   ondrop="onDropRawMeatToBottom(event)"
+                   onclick="placeRawMeatToBottom()">
+                <div class="shelf-header">🔽 冰箱最下層（生鮮肉品專用區）</div>
+                ${st.fridgeTierSwapped
+                  ? '<div class="fridge-item-pill raw-sealed">✅ 密封生肉保鮮盒（已獨立移入最下層）</div>'
+                  : '<div style="margin-top:4px; font-size:12.5px; font-weight:800; color:#0369A1;">⬇️ 點擊或拖曳放入生肉盤（生熟分層不滴血水）</div>'}
+              </div>
+            </div>
+          </div>
+          <div id="store-fridge-fb" class="feedback-banner"></div>
+        </div>
+      `;
+      const fb = document.getElementById('store-fridge-fb');
+      if (customError) {
+        fb.className = 'feedback-banner error';
+        fb.innerHTML = customError;
+      } else if (allFridgeDone) {
+        fb.className = 'feedback-banner success';
+        fb.innerHTML = '<strong>冰箱防護完成！「存」原則達成！</strong><br>冷藏鎖定5°C關緊門，生肉密封放最下層不滴血水。';
+      }
+    }
+
+    function adjustFridgeTemp(delta) {
+      const st = gameState.storeData;
+      if (st.fridgeLocked) return;
+      st.fridgeTemp = Math.max(-2, Math.min(18, st.fridgeTemp + delta));
+      renderStoreFridgeGame(document.getElementById('challenge-body'));
+    }
+
+    function lockFridgeTemp() {
+      const st = gameState.storeData;
+      if (st.fridgeTemp !== 5) {
+        const dirKey = st.fridgeTemp > 5 ? 'high' : 'low';
+        deductScoreOnce(`store_fridge_${dirKey}`, 10, '存（冷藏室未設定5°C鎖定）');
+        const msg = st.fridgeTemp > 5
+          ? '<strong>目前溫度高於理想冷藏標準！</strong><br>冷藏應在7°C以下，請微調至5°C保鮮更佳再按鎖定。'
+          : '<strong>溫度調太低會凍傷冷藏蔬果！</strong><br>冷藏理想溫度為5°C，請調回5°C後再按下鎖定。';
+        renderStoreFridgeGame(document.getElementById('challenge-body'), msg);
+        return;
+      }
+      st.fridgeLocked = true;
+      syncMilestones();
+      renderStoreFridgeGame(document.getElementById('challenge-body'));
+    }
+
+    function closeFridgeDoor() {
+      gameState.storeData.doorClosed = true;
+      syncMilestones();
+      renderStoreFridgeGame(document.getElementById('challenge-body'));
+    }
+
+    function selectRawMeatForMove(e) {
+      if (e) e.stopPropagation();
+      const st = gameState.storeData;
+      if (st.fridgeTierSwapped) return;
+      st.rawMeatSelected = !st.rawMeatSelected;
+      renderStoreFridgeGame(document.getElementById('challenge-body'));
+    }
+
+    function onDragRawMeat(e) {
+      if (e && e.dataTransfer) {
+        e.dataTransfer.setData('text/plain', 'raw_meat');
+      }
+      gameState.storeData.rawMeatSelected = true;
+    }
+
+    function onDropRawMeatToBottom(e) {
+      if (e) e.preventDefault();
+      const st = gameState.storeData;
+      if (st.fridgeTierSwapped) return;
+      st.fridgeTierSwapped = true;
+      st.rawMeatSelected = false;
+      syncMilestones();
+      renderStoreFridgeGame(document.getElementById('challenge-body'));
+    }
+
+    function placeRawMeatToBottom() {
+      const st = gameState.storeData;
+      if (st.fridgeTierSwapped) return;
+      if (!st.rawMeatSelected) {
+        renderStoreFridgeGame(
+          document.getElementById('challenge-body'),
+          '<strong>請先點選或拖曳上層生肉盤！</strong><br>選取「滲血水生肉盤」後，再點擊或拖曳放入最下層。'
+        );
+        return;
+      }
+      st.fridgeTierSwapped = true;
+      st.rawMeatSelected = false;
+      syncMilestones();
+      renderStoreFridgeGame(document.getElementById('challenge-body'));
+    }
+
+    /* ================= 過關存檔與結算戰績卡 ================= */
+    function saveStageProgress() {
+      const germAdded = Math.max(0, 100 - gameState.score);
+      let agentData = { stages: {} };
+      try {
+        const raw = localStorage.getItem('foodSafetyAgentData');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            agentData = parsed;
+          }
+        }
+        if (!agentData.stages || typeof agentData.stages !== 'object') {
+          agentData.stages = {};
+        }
+        agentData.stages['stage3'] = {
+          cleared: true,
+          score: gameState.score,
+          germAdded: germAdded,
+          weaknesses: Array.from(stageWeaknesses)
+        };
+        localStorage.setItem('foodSafetyAgentData', JSON.stringify(agentData));
+      } catch (e) {
+        console.warn('localStorage save skipped:', e);
+      }
+    }
+
+    function attemptCheckout() {
+      const allResolved = Object.values(gameState.resolved).every(Boolean);
+
+      if (!allResolved) {
+        const missing = [];
+        if (!gameState.resolved.wash) missing.push('【洗】家人手部傷口依序包紮與生熟交替洗手');
+        if (!gameState.resolved.fresh) missing.push('【鮮】汰除發芽馬鈴薯、膨脹肉品與腐爛木瓜');
+        if (!gameState.resolved.sep) missing.push('【分】先熟後生切菜順序與冷水刷洗刀板');
+        if (!gameState.resolved.heat) missing.push('【熱】湯鍋煮至整鍋滾沸與微波 3 項正確做法');
+        if (!gameState.resolved.store) missing.push('【存】餐桌久置剩菜處置與冰箱 5°C 關門移下層');
+
+        const body = document.getElementById('challenge-body');
+        body.innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title">⚠️ 還不能開飯喔！廚房還有食安疑點未處理</div>
+            <button class="btn-close" onclick="closeModal('modal-challenge')">✕</button>
+          </div>
+          <p style="font-size:15px; line-height:1.6;">請先完成以下食安五要任務：</p>
+          <ul style="font-size:14px; line-height:1.8; color:#B91C1C; font-weight:800;">
+            ${missing.map(m => `<li>${m}</li>`).join('')}
+          </ul>
+          <div style="text-align:right;">
+            <button class="btn-primary" onclick="closeModal('modal-challenge')">繼續返回廚房排查</button>
+          </div>
+        `;
+        openModal('modal-challenge');
+        return;
+      }
+
+      saveStageProgress();
+
+      document.getElementById('victory-summary').innerHTML = `
+        <strong style="font-size:15.5px; color:#065F46;">📊 食安特務戰績卡｜守護值 ${gameState.score} 分</strong>
+        <ul class="victory-card-list">
+          <li>✔ 洗：傷口清潔包紮戴手套，生熟交替肥皂洗手</li>
+          <li>✔ 鮮：發芽馬鈴薯與膨脹腐爛食材整份丟棄</li>
+          <li>✔ 分：先熟後生切菜，冷水洗刀板，生肉放最下層</li>
+          <li>✔ 熱：湯鍋煮至整鍋滾沸，微波食物擺環形熱透</li>
+          <li>✔ 存：熟食不放室溫超4小時，冷藏鎖定5°C關緊門</li>
+        </ul>
+      `;
+      openModal('modal-victory');
+    }
+
+    function resetGame() {
+      stopSoupHold(true);
+      stageWeaknesses.clear();
+      wrongAttempts.clear();
+      initShuffledOptions();
+      gameState.score = 100;
+      document.getElementById('score-val').textContent = '100';
+      gameState.resolved = { wash: false, fresh: false, sep: false, heat: false, store: false };
+      gameState.bag = { prep: false, ingr: false, cook: false };
+      gameState.washData = { woundOrder: [], rawHandSolved: false };
+      gameState.freshData = { potatoTrashed: false, meatTrashed: false, papayaTrashed: false };
+      gameState.sepData = { seq: [], coldWashSolved: false };
+      gameState.heatData = { soupBoilPct: 0, soupBoiled: false, microPicked: {}, microConfirmed: false };
+      gameState.storeData = { tablePacked: false, fridgeTemp: 15, fridgeLocked: false, doorClosed: false, fridgeTierSwapped: false, rawMeatSelected: false };
+      updateHUD();
+      closeModal('modal-victory');
+      closeModal('modal-challenge');
+      openModal('modal-intro');
+    }
+
+    updateHUD();
+  </script>
+</body>
+</html>
